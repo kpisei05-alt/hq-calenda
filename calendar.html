@@ -63,6 +63,10 @@
   .top { position:sticky; top:0; z-index:5; background:var(--bg); margin:0 -12px; padding:8px 12px 4px;
          box-shadow:0 6px 10px -8px rgba(0,0,0,.25); }
   h1 .kh-flag { width:27px; height:18px; vertical-align:-3px; }
+  body.yearonly #grid, body.yearonly .legend, body.yearonly #det, body.yearonly #selM { display:none; }
+  body.yearonly #list { margin-top:6px; }
+  .list .row { cursor:pointer; border-radius:8px; }
+  .list .row:active { background:var(--soft); }
   .kh-flag { vertical-align:-2px; border-radius:2px; box-shadow:0 0 0 .5px rgba(0,0,0,.25); }
 </style>
 </head>
@@ -126,13 +130,19 @@ for (let y = Y0; y <= Y1; y++) $("selY").add(new Option(y, y));
 function eraOf(key) { let name = ""; for (const [d, n] of CAL.eras) { if (d <= key) name = n; else break; } return name; }
 function expected(y) { return !CAL.official_years.includes(y); }
 
+function setYearMode(on) {
+  yearMode = on;
+  document.body.classList.toggle("yearonly", on);
+  $("yearBtn").textContent = on ? "📅 ប្រតិទិន / Calendar" : "ឆ្នាំទាំងមូល / Whole year";
+}
+
 function render() {
   const y = view.getFullYear(), m = view.getMonth();
-  $("tEn").textContent = `${EN_M[m]} ${y}`;
-  $("tKh").textContent = `ខែ${KH_M[m]} ឆ្នាំ${KN(y)}`;
+  $("tEn").textContent = yearMode ? `Holidays ${y}` : `${EN_M[m]} ${y}`;
+  $("tKh").textContent = yearMode ? `ថ្ងៃឈប់សម្រាក ឆ្នាំ${KN(y)}` : `ខែ${KH_M[m]} ឆ្នាំ${KN(y)}`;
   $("selM").value = m; $("selY").value = y;
-  $("prev").disabled = y === Y0 && m === 0;
-  $("next").disabled = y === Y1 && m === 11;
+  $("prev").disabled = yearMode ? y === Y0 : (y === Y0 && m === 0);
+  $("next").disabled = yearMode ? y === Y1 : (y === Y1 && m === 11);
   const g = $("grid"); g.innerHTML = "";
   DOW.forEach(([e, k], i) => { const el = document.createElement("div"); el.className = "dow" + (i === 0 || i === 6 ? " we" : ""); el.innerHTML = `${e}<br>${k}`; g.appendChild(el); });
   const start = new Date(y, m, 1 - new Date(y, m, 1).getDay());
@@ -176,16 +186,29 @@ function list() {
   if (!keys.length) h += `<div style="font-size:13px;color:#888">គ្មានថ្ងៃឈប់សម្រាក / No public holidays</div>`;
   keys.forEach(k => {
     const d = new Date(k + "T00:00:00");
-    CAL.holidays[k].forEach(x => h += `<div class="row"><div class="d">${d.getDate()} ${EN_M[d.getMonth()].slice(0, 3)}<br><span style="font-weight:400;color:#888">${EN_D[d.getDay()].slice(0, 3)}</span></div><div>${x.kh}<div class="en">${x.en !== x.kh ? x.en : "company day off"}</div></div></div>`);
+    CAL.holidays[k].forEach(x => h += `<div class="row" data-d="${k}"><div class="d">${d.getDate()} ${EN_M[d.getMonth()].slice(0, 3)}<br><span style="font-weight:400;color:#888">${EN_D[d.getDay()].slice(0, 3)}</span></div><div>${x.kh}<div class="en">${x.en !== x.kh ? x.en : "company day off"}</div></div></div>`);
   });
   $("list").innerHTML = h;
+  // tap a holiday -> its day in the calendar, with the details
+  $("list").querySelectorAll(".row").forEach(r => r.onclick = () => {
+    const d = new Date(r.dataset.d + "T00:00:00");
+    sel = d; view = new Date(d.getFullYear(), d.getMonth(), 1);
+    setYearMode(false); render(); window.scrollTo({top: 0, behavior: "smooth"});
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+  });
 }
 
-$("prev").onclick = () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); render(); };
-$("next").onclick = () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); render(); };
+$("prev").onclick = () => { view = yearMode ? new Date(view.getFullYear() - 1, 0, 1) : new Date(view.getFullYear(), view.getMonth() - 1, 1); render(); };
+$("next").onclick = () => { view = yearMode ? new Date(view.getFullYear() + 1, 0, 1) : new Date(view.getFullYear(), view.getMonth() + 1, 1); render(); };
 $("selM").onchange = $("selY").onchange = () => { view = new Date(+$("selY").value, +$("selM").value, 1); render(); };
-$("todayBtn").onclick = () => { sel = TODAY; view = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1); yearMode = false; $("yearBtn").textContent = "ឆ្នាំទាំងមូល / Whole year"; render(); };
-$("yearBtn").onclick = () => { yearMode = !yearMode; $("yearBtn").textContent = yearMode ? "ខែនេះ / This month" : "ឆ្នាំទាំងមូល / Whole year"; list(); };
+$("todayBtn").onclick = () => { sel = TODAY; view = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1); setYearMode(false); render(); };
+$("yearBtn").onclick = () => { setYearMode(!yearMode); render(); window.scrollTo({top: 0}); };
+// ?view=year&y=2027 (bot's "Holidays 2027" button): open straight on the year's holiday list
+if (q.get("view") === "year") {
+  const y = +(q.get("y") || view.getFullYear());
+  if (y >= Y0 && y <= Y1) view = new Date(y, 0, 1);
+  setYearMode(true);
+}
 render();
 </script>
 </body>
