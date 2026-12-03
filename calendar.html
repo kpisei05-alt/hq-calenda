@@ -90,6 +90,15 @@ document.write('<script src="calendar_data.js?v=' + encodeURIComponent(new URLSe
   .btns { flex-wrap:wrap; }
   .btns .pr { background:var(--accent); color:#fff; border-color:var(--accent); height:auto; min-height:44px; padding:6px 8px; line-height:1.3; }
   .btns .half { flex:1 1 45%; }
+  /* 🖨 on the Calendar screen: choose this month or the whole year */
+  .pmenu { display:none; margin-top:8px; border:1px solid var(--line); border-radius:12px; padding:10px; box-shadow:0 6px 18px rgba(0,0,0,.12); }
+  .pmenu.on { display:block; }
+  .pmenu .q { font-size:14px; font-weight:600; margin:0 0 8px; color:#333; }
+  .pmenu button { display:block; width:100%; text-align:left; min-height:44px; margin-top:6px; padding:8px 12px; border-radius:10px;
+                  border:1px solid var(--line); background:#fff; font-size:15px; color:var(--text); cursor:pointer; line-height:1.35; }
+  .pmenu button b { color:var(--accent); }
+  .pmenu button span { display:block; font-size:12.5px; color:#777; }
+  .pmenu button.cancel { text-align:center; color:#666; }
   /* ---------- printing: own A4 pages, page margin 0 = no browser date / title / link on the paper ---------- */
   #printArea { display:none; }
   @page { size:A4; margin:0; }
@@ -163,7 +172,13 @@ document.write('<script src="calendar_data.js?v=' + encodeURIComponent(new URLSe
   <div class="card det" id="det"></div>
   <div class="card list" id="list"></div>
   <div class="btns"><button id="todayBtn">ថ្ងៃនេះ / Today</button><button id="yearBtn">ថ្ងៃឈប់សម្រាក / Holidays</button></div>
-  <div class="btns"><button class="pr half" id="printBtn">🖨 ព្រីន / Print</button><button class="pr half" id="printYearBtn">🖨 ព្រីនប្រតិទិនទាំងមូល / Whole Year</button></div>
+  <div class="btns"><button class="pr" id="printBtn">🖨 ព្រីន / Print</button></div>
+  <div class="pmenu" id="pmenu">
+    <p class="q">🖨 ព្រីនអ្វី? / What to print?</p>
+    <button id="pmMonth"></button>
+    <button id="pmYear"></button>
+    <button class="cancel" id="pmCancel">បោះបង់ / Cancel</button>
+  </div>
   <p class="note" id="note"></p>
 </div>
 <div id="printArea"></div>
@@ -213,6 +228,12 @@ function setYearMode(on) {
 
 function render() {
   const y = view.getFullYear(), m = view.getMonth();
+  // one 🖨 button: Calendar screen -> the calendar (this month or whole year), Holidays screen -> the holiday list
+  $("printBtn").textContent = yearMode ? `🖨 ព្រីនថ្ងៃឈប់សម្រាក ${KN(y)} / Print Holidays ${y}`
+                                       : `🖨 ព្រីនប្រតិទិន ${KN(y)} / Print Calendar ${y}`;
+  $("pmMonth").innerHTML = `<b>📄 ខែនេះ / This month</b><span>ខែ${KH_M[m]} ${KN(y)} · ${EN_M[m]} ${y} — ១ ទំព័រ / 1 page</span>`;
+  $("pmYear").innerHTML = `<b>📚 ឆ្នាំទាំងមូល / Whole year</b><span>មករា – ធ្នូ ${KN(y)} · January – December ${y} — ១២ ទំព័រ / 12 pages</span>`;
+  $("pmenu").classList.remove("on");
   $("tEn").textContent = yearMode ? `Holidays ${y}` : `${EN_M[m]} ${y}`;
   $("tKh").textContent = yearMode ? `ថ្ងៃឈប់សម្រាក ឆ្នាំ${KN(y)}` : `ខែ${KH_M[m]} ឆ្នាំ${KN(y)}`;
   $("selM").value = m; $("selY").value = y;
@@ -380,8 +401,14 @@ function startPrint(kind) {
   buildPrint(kind);
   setTimeout(() => window.print(), 200);
 }
-$("printBtn").onclick = () => startPrint(yearMode ? "list" : "month");
-$("printYearBtn").onclick = () => startPrint("year");
+$("printBtn").onclick = () => {
+  if (yearMode) { startPrint("list"); return; }                  // Holidays screen: the holiday list
+  $("pmenu").classList.toggle("on");                             // Calendar screen: ask this month / whole year
+  if ($("pmenu").classList.contains("on")) $("pmenu").scrollIntoView({behavior: "smooth", block: "nearest"});
+};
+$("pmMonth").onclick = () => { $("pmenu").classList.remove("on"); startPrint("month"); };
+$("pmYear").onclick = () => { $("pmenu").classList.remove("on"); startPrint("year"); };
+$("pmCancel").onclick = () => $("pmenu").classList.remove("on");
 
 // ---------- — □ ✕ : minimize the top panel, maximize (full screen in Telegram), close ----------
 const ICON_MAX = '<svg viewBox="0 0 11 11"><rect x=".5" y=".5" width="10" height="10"/></svg>';
