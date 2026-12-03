@@ -64,15 +64,13 @@
          box-shadow:0 6px 10px -8px rgba(0,0,0,.25); }
   h1 .kh-flag { width:27px; height:18px; vertical-align:-3px; }
   .top { position:sticky; }
-  .tgl { position:absolute; right:12px; top:8px; width:34px; height:30px; border:1px solid var(--line); border-radius:8px;
-         background:#fff; color:var(--accent); font-size:15px; cursor:pointer; z-index:6; }
-  /* minimized: one slim line  ‹ December 2026 › */
-  .top.min { padding:4px 12px 3px; }
-  .top.min h1, .top.min .sub, .top.min .pick, .top.min .title .kh { display:none; }
-  .top.min .head { margin:0; padding-right:42px; }
-  .top.min .title .en { font-size:16px; }
-  .top.min .nav { width:30px; height:30px; font-size:17px; }
-  .top.min .tgl { top:4px; }
+  /* window buttons (Telegram only):  □ maximize / restore   ✕ close */
+  .wc { position:absolute; right:6px; top:max(4px, var(--tg-content-safe-area-inset-top, 0px)); display:none; z-index:6; }
+  .wc.on { display:flex; }
+  .wc button { width:44px; height:32px; border:none; background:none; color:#333; font-size:16px; cursor:pointer; border-radius:4px; }
+  .wc button:hover { background:#e9e9ec; }
+  .wc #wcClose:hover { background:#e81123; color:#fff; }
+  .top { padding-top:max(8px, calc(var(--tg-content-safe-area-inset-top, 0px) + var(--tg-safe-area-inset-top, 0px))); }
   body.yearonly #grid, body.yearonly .legend, body.yearonly #det, body.yearonly #selM { display:none; }
   body.yearonly #list { margin-top:6px; }
   .list .row { cursor:pointer; border-radius:8px; }
@@ -132,7 +130,7 @@
 <body>
 <div class="wrap">
   <div class="top" id="top">
-  <button class="tgl" id="tgl" title="Minimize / Maximize" aria-label="Minimize / Maximize">▲</button>
+  <div class="wc" id="wc"><button id="wcMax" title="Maximize">□</button><button id="wcClose" title="Close">✕</button></div>
   <h1><span id="h1flag"></span> ប្រតិទិន / Calendar</h1>
   <p class="sub">ថ្ងៃឈប់សម្រាកសាធារណៈ · ច័ន្ទគតិ · ថ្ងៃសីល — Public holidays · Khmer lunar · Holy days</p>
 
@@ -370,15 +368,20 @@ function startPrint(kind) {
 $("printBtn").onclick = () => startPrint(yearMode ? "list" : "month");
 $("printYearBtn").onclick = () => startPrint("year");
 
-// ---------- ▲ / ▼ minimize or maximize the panel at the top ----------
-function setMin(on) {
-  $("top").classList.toggle("min", on);
-  $("tgl").textContent = on ? "▼" : "▲";
-  $("tgl").title = on ? "Maximize / ពង្រីក" : "Minimize / បង្រួម";
-  try { localStorage.setItem("hq_cal_min", on ? "1" : "0"); } catch (e) {}
+// ---------- □ maximize (full screen) / restore and ✕ close: only inside Telegram ----------
+if (tg && tg.initData) {
+  $("wc").classList.add("on");
+  const canFull = typeof tg.requestFullscreen === "function" && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0");
+  const showMax = () => { $("wcMax").textContent = tg.isFullscreen ? "❐" : "□"; $("wcMax").title = tg.isFullscreen ? "Restore" : "Maximize"; };
+  if (canFull) {
+    $("wcMax").onclick = () => { try { tg.isFullscreen ? tg.exitFullscreen() : tg.requestFullscreen(); } catch (e) {} };
+    tg.onEvent("fullscreenChanged", showMax);
+    showMax();
+  } else {
+    $("wcMax").onclick = () => { try { tg.expand(); } catch (e) {} };      // older Telegram: open to full height
+  }
+  $("wcClose").onclick = () => tg.close();
 }
-$("tgl").onclick = () => setMin(!$("top").classList.contains("min"));
-try { if (localStorage.getItem("hq_cal_min") === "1") setMin(true); } catch (e) {}
 
 // ?view=year&y=2027 (bot's "Holidays 2027" button): open straight on the year's holiday list
 if (q.get("view") === "year") {
