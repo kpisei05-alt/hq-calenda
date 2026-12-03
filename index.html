@@ -46,7 +46,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1 id="h1">📝 Exchange Rate Notice</h1>
+  <h1 id="h1">📝 អត្រាប្តូរប្រាក់ប្រចាំខែ / Monthly Exchange Rate</h1>
   <p class="sub" id="sub">Pick the NBC rate date. The letter is for that date's month.</p>
 
   <label for="field">Please select date</label>
@@ -76,6 +76,7 @@
   <p class="note" id="note">Saturday / Sunday → the bot uses Friday's NBC rate.</p>
 </div>
 <button class="go" id="go" disabled>Make notice</button>
+<p id="ver" style="text-align:center;font-size:11px;color:#b0b0b5;margin:0 0 76px">calendar v3 · 2026-12-03</p>
 
 <script>
 const tg = window.Telegram && window.Telegram.WebApp;
@@ -146,7 +147,7 @@ $("today").onclick = () => pick(TODAY);
 
 const firstNext = new Date(TODAY.getFullYear(), TODAY.getMonth() + 1, 1);
 if (MODE === "exchange") {
-  $("h1").textContent = "💱 NBC Exchange Rate";
+  $("h1").textContent = "📈 អត្រាប្តូរប្រាក់ប្រចាំថ្ងៃ / Daily Exchange Rate";
   $("sub").textContent = "Pick a date to get NBC's official rate and PDF.";
   $("note").textContent = "Saturday / Sunday → the bot shows Friday's NBC rate.";
   const tomorrow = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + 1);
@@ -160,9 +161,19 @@ if (MODE === "exchange") {
 
 $("go").onclick = () => {
   if (!selected) return;
-  const payload = JSON.stringify({ action: MODE, date: iso(selected) });
-  if (tg && tg.sendData) tg.sendData(payload);      // the bot receives it and answers in the chat
-  else alert("Open this page from the bot's menu button in Telegram.");
+  const params = new URLSearchParams(location.search);
+  const bot = params.get("bot");
+  const fromInline = params.get("via") === "inline" || (tg && tg.initDataUnsafe && tg.initDataUnsafe.query_id);
+  if (tg && fromInline && bot) {
+    // opened from a button inside a message: sendData is not allowed there, so send the date
+    // back through the bot's start link (the bot answers and deletes that /start message)
+    tg.openTelegramLink(`https://t.me/${bot}?start=${MODE === "exchange" ? "ex" : "nt"}-${iso(selected)}`);
+    setTimeout(() => tg.close(), 300);
+  } else if (tg && tg.sendData) {
+    tg.sendData(JSON.stringify({ action: MODE, date: iso(selected) }));   // opened from a menu button
+  } else {
+    alert("Open this page from the bot in Telegram.");
+  }
 };
 pick(MODE === "exchange" ? TODAY : firstNext);      // something is already selected – one tap to confirm
 </script>
