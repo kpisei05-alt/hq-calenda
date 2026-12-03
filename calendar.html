@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>ប្រតិទិន / Calendar – HQ Finance</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="calendar_data.js"></script>
+<style>
+  :root { --accent:#7b1f24; --soft:#f6e9ea; --text:#1d1d1f; --muted:#8a8a8f; --line:#e6e6ea; --bg:#fff; --holy:#b7791f; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,"Khmer OS Siemreap","Khmer OS System",sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width:440px; margin:0 auto; padding:14px 12px 28px; }
+  h1 { font-size:17px; font-weight:600; margin:0; }
+  .sub { font-size:12px; color:var(--muted); margin:2px 0 12px; }
+  .head { display:flex; align-items:center; justify-content:space-between; margin:4px 0 8px; }
+  .nav { width:38px; height:38px; border:none; background:var(--soft); color:var(--accent); font-size:20px; border-radius:50%; cursor:pointer; }
+  .nav:disabled { opacity:.35; }
+  .title { text-align:center; }
+  .title .en { font-size:17px; font-weight:700; }
+  .title .kh { font-size:13px; color:#555; }
+  .pick { display:flex; gap:6px; justify-content:center; margin-bottom:8px; }
+  .pick select { border:1px solid var(--line); border-radius:8px; padding:4px 6px; font-size:14px; background:#fff; }
+  .grid { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; }
+  .dow { text-align:center; font-size:11px; color:var(--muted); padding:4px 0; line-height:1.25; }
+  .dow.we { color:var(--accent); }
+  .cell { min-height:62px; border:1px solid var(--line); border-radius:9px; padding:3px 3px 2px; cursor:pointer; position:relative; background:#fff; }
+  .cell.other { opacity:.35; }
+  .cell.we .n { color:var(--accent); }
+  .cell.hol { background:var(--soft); border-color:#e7c4c6; }
+  .cell.hol .n { color:var(--accent); }
+  .cell.co { background:#eef4ff; border-color:#c9daf8; }
+  .cell.today { outline:2px solid var(--accent); outline-offset:-2px; }
+  .cell.sel { box-shadow:0 0 0 2px #1d1d1f inset; }
+  .n { font-size:16px; font-weight:700; line-height:1.1; }
+  .kn { font-size:10px; color:#666; float:right; }
+  .lu { font-size:9.5px; color:#666; margin-top:2px; line-height:1.2; }
+  .dot { position:absolute; right:3px; bottom:3px; font-size:10px; }
+  .hn { font-size:9px; color:var(--accent); line-height:1.15; margin-top:1px; max-height:2.3em; overflow:hidden; }
+  .card { margin-top:12px; border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
+  .card h3 { margin:0 0 6px; font-size:14px; }
+  .det .big { font-size:15px; font-weight:600; }
+  .det .kh { font-size:14px; }
+  .det .lun { font-size:13px; color:#555; margin-top:3px; }
+  .tag { display:inline-block; font-size:11px; padding:1px 7px; border-radius:10px; background:var(--soft); color:var(--accent); margin-top:6px; }
+  .tag.holy { background:#fbf1de; color:var(--holy); }
+  .tag.exp { background:#eee; color:#555; }
+  .hl { margin-top:6px; padding:6px 8px; border-left:3px solid var(--accent); background:var(--soft); border-radius:0 8px 8px 0; font-size:13px; }
+  .hl .en { color:#555; font-size:12px; }
+  .list .row { display:flex; gap:10px; padding:7px 0; border-top:1px solid var(--line); font-size:13px; }
+  .list .row:first-of-type { border-top:none; }
+  .list .d { min-width:74px; color:var(--accent); font-weight:600; }
+  .list .en { color:#555; font-size:12px; }
+  .legend { display:flex; flex-wrap:wrap; gap:10px; font-size:11px; color:#555; margin-top:8px; }
+  .legend span::before { content:""; display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:4px; vertical-align:-1px; background:var(--soft); border:1px solid #e7c4c6; }
+  .legend .l2::before { background:#eef4ff; border-color:#c9daf8; }
+  .legend .l3::before { content:"☸"; background:none; border:none; width:auto; height:auto; color:var(--holy); }
+  .btns { display:flex; gap:8px; margin-top:10px; }
+  .btns button { flex:1; height:38px; border-radius:10px; border:1px solid var(--line); background:#fff; font-size:13px; font-weight:600; color:var(--accent); cursor:pointer; }
+  .note { font-size:11px; color:var(--muted); margin-top:10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📅 ប្រតិទិន / Calendar</h1>
+  <p class="sub">ថ្ងៃឈប់សម្រាកសាធារណៈ · ច័ន្ទគតិ · ថ្ងៃសីល — Public holidays · Khmer lunar · Holy days</p>
+
+  <div class="head">
+    <button class="nav" id="prev" aria-label="Previous month">‹</button>
+    <div class="title"><div class="en" id="tEn"></div><div class="kh" id="tKh"></div></div>
+    <button class="nav" id="next" aria-label="Next month">›</button>
+  </div>
+  <div class="pick"><select id="selM"></select><select id="selY"></select></div>
+
+  <div class="grid" id="grid"></div>
+  <div class="legend"><span>ថ្ងៃឈប់សម្រាក Holiday</span><span class="l2">ក្រុមហ៊ុន Company</span><span class="l3">ថ្ងៃសីល Holy day</span></div>
+
+  <div class="card det" id="det"></div>
+  <div class="card list" id="list"></div>
+  <div class="btns"><button id="todayBtn">ថ្ងៃនេះ / Today</button><button id="yearBtn">ឆ្នាំទាំងមូល / Whole year</button></div>
+  <p class="note" id="note"></p>
+</div>
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+const CAL = window.HQ_CAL || {holidays:{}, lunar:{}, holy:[], eras:[], official_years:[], range:[2026,2030]};
+// company days off sent by the bot: ?c=<base64 JSON {"2027-12-31":"name"}>
+try {
+  const c = new URLSearchParams(location.search).get("c");
+  if (c) {
+    const extra = JSON.parse(decodeURIComponent(escape(atob(c.replace(/-/g,"+").replace(/_/g,"/")))));
+    for (const [d, name] of Object.entries(extra)) (CAL.holidays[d] = CAL.holidays[d] || []).push({kh:name, en:name, kind:"company"});
+  }
+} catch (e) {}
+const HOLY = new Set(CAL.holy);
+const EN_M = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const KH_M = ["មករា","កុម្ភៈ","មីនា","មេសា","ឧសភា","មិថុនា","កក្កដា","សីហា","កញ្ញា","តុលា","វិច្ឆិកា","ធ្នូ"];
+const KH_D = ["អាទិត្យ","ចន្ទ","អង្គារ","ពុធ","ព្រហស្បតិ៍","សុក្រ","សៅរ៍"];
+const EN_D = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const DOW = [["Su","អា"],["Mo","ច"],["Tu","អ"],["We","ពុ"],["Th","ព្រ"],["Fr","សុ"],["Sa","ស"]];
+const KN = s => String(s).replace(/[0-9]/g, d => "០១២៣៤៥៦៧៨៩"[d]);
+const $ = id => document.getElementById(id);
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const now = new Date(Date.now() + (new Date().getTimezoneOffset() + 420) * 60000);   // Phnom Penh time
+const TODAY = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const [Y0, Y1] = CAL.range;
+const q = new URLSearchParams(location.search);
+let view = new Date(Math.min(Math.max(TODAY.getFullYear(), Y0), Y1), TODAY.getFullYear() < Y0 ? 0 : TODAY.getMonth(), 1);
+let sel = (TODAY.getFullYear() >= Y0 && TODAY.getFullYear() <= Y1) ? TODAY : view;
+if (q.get("m")) { const [y, m] = q.get("m").split("-").map(Number); if (y >= Y0 && y <= Y1) { view = new Date(y, m - 1, 1); if (sel.getFullYear() !== y || sel.getMonth() !== m - 1) sel = view; } }
+let yearMode = false;
+
+for (let m = 0; m < 12; m++) $("selM").add(new Option(`${EN_M[m]} · ${KH_M[m]}`, m));
+for (let y = Y0; y <= Y1; y++) $("selY").add(new Option(y, y));
+
+function eraOf(key) { let name = ""; for (const [d, n] of CAL.eras) { if (d <= key) name = n; else break; } return name; }
+function expected(y) { return !CAL.official_years.includes(y); }
+
+function render() {
+  const y = view.getFullYear(), m = view.getMonth();
+  $("tEn").textContent = `${EN_M[m]} ${y}`;
+  $("tKh").textContent = `ខែ${KH_M[m]} ឆ្នាំ${KN(y)}`;
+  $("selM").value = m; $("selY").value = y;
+  $("prev").disabled = y === Y0 && m === 0;
+  $("next").disabled = y === Y1 && m === 11;
+  const g = $("grid"); g.innerHTML = "";
+  DOW.forEach(([e, k], i) => { const el = document.createElement("div"); el.className = "dow" + (i === 0 || i === 6 ? " we" : ""); el.innerHTML = `${e}<br>${k}`; g.appendChild(el); });
+  const start = new Date(y, m, 1 - new Date(y, m, 1).getDay());
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    if (i >= 35 && d.getMonth() !== m) break;
+    const key = iso(d), hol = CAL.holidays[key] || [];
+    const off = hol.filter(h => h.kind !== "company"), co = hol.filter(h => h.kind === "company");
+    const c = document.createElement("div");
+    c.className = "cell" + (d.getMonth() !== m ? " other" : "") + (d.getDay() === 0 || d.getDay() === 6 ? " we" : "") +
+      (off.length ? " hol" : co.length ? " co" : "") + (key === iso(TODAY) ? " today" : "") + (sel && key === iso(sel) ? " sel" : "");
+    const lu = (CAL.lunar[key] || "").split(" ")[0];
+    c.innerHTML = `<span class="n">${d.getDate()}</span><span class="kn">${KN(d.getDate())}</span>` +
+      `<div class="lu">${lu}</div>` + (hol.length ? `<div class="hn">${hol[0].kh.split(" (")[0]}</div>` : "") +
+      (HOLY.has(key) ? `<span class="dot" style="color:var(--holy)">☸</span>` : "");
+    c.onclick = () => { sel = d; if (d.getMonth() !== m) view = new Date(d.getFullYear(), d.getMonth(), 1); render(); };
+    g.appendChild(c);
+  }
+  detail(); list();
+  $("note").textContent = expected(y)
+    ? `⚠️ ${y}: ថ្ងៃឈប់សម្រាកគណនាតាមច្បាប់ (រង់ចាំអនុក្រឹត្យផ្លូវការ) / expected dates – the official list is usually published in September.`
+    : `✅ ${y}: តាមអនុក្រឹត្យផ្លូវការ / official sub-decree list.`;
+}
+
+function detail() {
+  const d = sel, key = iso(d), hol = CAL.holidays[key] || [];
+  let h = `<div class="big">${EN_D[d.getDay()]}, ${d.getDate()} ${EN_M[d.getMonth()]} ${d.getFullYear()}</div>` +
+          `<div class="kh">ថ្ងៃ${KH_D[d.getDay()]} ទី${KN(d.getDate())} ខែ${KH_M[d.getMonth()]} ឆ្នាំ${KN(d.getFullYear())}</div>`;
+  if (CAL.lunar[key]) h += `<div class="lun">🌙 ថ្ងៃ${KH_D[d.getDay()]} ${CAL.lunar[key].replace(" ", " ខែ")} ${eraOf(key)}</div>`;
+  hol.forEach(x => h += `<div class="hl">🎌 ${x.kh}<div class="en">${x.en !== x.kh ? x.en : ""}${x.kind === "company" ? (x.en !== x.kh ? " · " : "") + "company day off" : ""}</div></div>`);
+  if (HOLY.has(key)) h += `<span class="tag holy">☸ ថ្ងៃសីល / Buddhist holy day</span> `;
+  if (hol.some(x => x.kind === "expected")) h += `<span class="tag exp">expected</span>`;
+  $("det").innerHTML = h;
+}
+
+function list() {
+  const y = view.getFullYear(), m = view.getMonth();
+  const prefix = yearMode ? `${y}-` : `${y}-${String(m + 1).padStart(2, "0")}-`;
+  const keys = Object.keys(CAL.holidays).filter(k => k.startsWith(prefix)).sort();
+  let h = `<h3>🎌 ${yearMode ? `ថ្ងៃឈប់សម្រាក ឆ្នាំ${KN(y)} / Holidays ${y}` : `ថ្ងៃឈប់សម្រាក ខែ${KH_M[m]} / Holidays in ${EN_M[m]}`} (${keys.reduce((n, k) => n + CAL.holidays[k].length, 0)})</h3>`;
+  if (!keys.length) h += `<div style="font-size:13px;color:#888">គ្មានថ្ងៃឈប់សម្រាក / No public holidays</div>`;
+  keys.forEach(k => {
+    const d = new Date(k + "T00:00:00");
+    CAL.holidays[k].forEach(x => h += `<div class="row"><div class="d">${d.getDate()} ${EN_M[d.getMonth()].slice(0, 3)}<br><span style="font-weight:400;color:#888">${EN_D[d.getDay()].slice(0, 3)}</span></div><div>${x.kh}<div class="en">${x.en !== x.kh ? x.en : "company day off"}</div></div></div>`);
+  });
+  $("list").innerHTML = h;
+}
+
+$("prev").onclick = () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); render(); };
+$("next").onclick = () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); render(); };
+$("selM").onchange = $("selY").onchange = () => { view = new Date(+$("selY").value, +$("selM").value, 1); render(); };
+$("todayBtn").onclick = () => { sel = TODAY; view = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1); yearMode = false; $("yearBtn").textContent = "ឆ្នាំទាំងមូល / Whole year"; render(); };
+$("yearBtn").onclick = () => { yearMode = !yearMode; $("yearBtn").textContent = yearMode ? "ខែនេះ / This month" : "ឆ្នាំទាំងមូល / Whole year"; list(); };
+render();
+</script>
+</body>
+</html>

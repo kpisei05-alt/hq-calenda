@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>HQ Finance – Pick date</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="calendar_data.js"></script>
 <style>
   :root { --accent:#7b1f24; --accent-soft:#f6e9ea; --text:#1d1d1f; --muted:#a3a3a8; --line:#e6e6ea; --bg:#ffffff; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -33,6 +34,14 @@
   .day.today button { border:1.5px solid var(--accent); color:var(--accent); font-weight:600; }
   .day.sel button { background:var(--accent); color:#fff; font-weight:700; border:none; }
   .day button:disabled { color:#dcdcdf; cursor:default; }
+  .day button { position:relative; }
+  .day.hol button { color:var(--accent); font-weight:700; background:var(--accent-soft); }
+  .day.hol.sel button { background:var(--accent); color:#fff; }
+  .day.holy button::after { content:""; position:absolute; left:50%; bottom:3px; width:4px; height:4px; margin-left:-2px; border-radius:50%; background:#b7791f; }
+  .info { font-size:13px; margin-top:8px; line-height:1.45; }
+  .info .kh { color:#4a4a4f; }
+  .info .h { color:var(--accent); margin-top:4px; }
+  .legend { font-size:11px; color:#8a8a8f; padding:2px 6px 4px; }
   .foot { display:flex; justify-content:space-between; border-top:1px solid var(--line); margin-top:8px; padding:10px 6px 6px; }
   .foot button { border:none; background:none; font-size:15px; font-weight:600; cursor:pointer; padding:6px 4px; }
   .foot .clear { color:#4a4a4f; } .foot .today { color:var(--accent); }
@@ -54,6 +63,7 @@
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4a4a4f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>
     <span id="fieldText" class="ph">Select a date</span>
   </div>
+  <div class="info" id="info"></div>
 
   <div class="cal" id="cal">
     <div class="head">
@@ -66,6 +76,7 @@
       <button class="nav" id="next" aria-label="Next month">›</button>
     </div>
     <div class="grid" id="grid"></div>
+    <div class="legend"><span style="color:var(--accent)">■</span> ថ្ងៃឈប់សម្រាក Holiday &nbsp; <span style="color:#b7791f">●</span> ថ្ងៃសីល Holy day</div>
     <div class="foot">
       <button class="clear" id="clear">Clear</button>
       <button class="today" id="today">Today</button>
@@ -76,7 +87,7 @@
   <p class="note" id="note">Saturday / Sunday → the bot uses Friday's NBC rate.</p>
 </div>
 <button class="go" id="go" disabled>Make notice</button>
-<p id="ver" style="text-align:center;font-size:11px;color:#b0b0b5;margin:0 0 76px">calendar v3 · 2026-12-03</p>
+<p id="ver" style="text-align:center;font-size:11px;color:#b0b0b5;margin:0 0 76px">calendar v4 · 2026-12-03</p>
 
 <script>
 const tg = window.Telegram && window.Telegram.WebApp;
@@ -85,6 +96,11 @@ const MODE = new URLSearchParams(location.search).get("mode") === "exchange" ? "
 const GO_LABEL = MODE === "exchange" ? "Show rate" : "Make notice";
 if (tg) { tg.ready(); tg.expand(); }
 
+const CAL = window.HQ_CAL || {holidays:{}, lunar:{}, holy:[], eras:[]};
+const HOLY = new Set(CAL.holy);
+const KH_M = ["មករា","កុម្ភៈ","មីនា","មេសា","ឧសភា","មិថុនា","កក្កដា","សីហា","កញ្ញា","តុលា","វិច្ឆិកា","ធ្នូ"];
+const KH_D = ["អាទិត្យ","ចន្ទ","អង្គារ","ពុធ","ព្រហស្បតិ៍","សុក្រ","សៅរ៍"];
+const KN = s => String(s).replace(/[0-9]/g, d => "០១២៣៤៥៦៧៨៩"[d]);
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const DOW = ["Su","Mo","Tu","We","Th","Fr","Sa"];
 // today in Phnom Penh time (UTC+7)
@@ -118,7 +134,9 @@ function render() {
     const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
     const cell = document.createElement("div");
     cell.className = "day" + (d.getMonth() !== view.getMonth() ? " other" : "") +
-                     (same(d, TODAY) ? " today" : "") + (same(d, selected) ? " sel" : "");
+                     (same(d, TODAY) ? " today" : "") + (same(d, selected) ? " sel" : "") +
+                     (CAL.holidays[iso(d)] ? " hol" : "") + (HOLY.has(iso(d)) ? " holy" : "");
+    if (CAL.holidays[iso(d)]) cell.title = CAL.holidays[iso(d)].map(h => h.en).join(", ");
     const b = document.createElement("button");
     b.textContent = d.getDate();
     b.disabled = d > MAX;
@@ -127,11 +145,20 @@ function render() {
   }
 }
 
+function info(d) {
+  const k = iso(d);
+  let h = `<div class="kh">ថ្ងៃ${KH_D[d.getDay()]} ទី${KN(d.getDate())} ខែ${KH_M[d.getMonth()]} ឆ្នាំ${KN(d.getFullYear())}` +
+          (CAL.lunar[k] ? ` · 🌙 ${CAL.lunar[k]}` : "") + (HOLY.has(k) ? " · ☸ ថ្ងៃសីល" : "") + `</div>`;
+  (CAL.holidays[k] || []).forEach(x => h += `<div class="h">🎌 ${x.kh}<br><span style="color:#6b6b70">${x.en}</span></div>`);
+  $("info").innerHTML = h;
+}
+
 function pick(d) {
   selected = d;
   if (d.getMonth() !== view.getMonth() || d.getFullYear() !== view.getFullYear()) view = new Date(d.getFullYear(), d.getMonth(), 1);
   $("fieldText").textContent = nice(d); $("fieldText").className = "";
   $("go").disabled = false; $("go").textContent = `${GO_LABEL} · ${nice(d)}`;
+  info(d);
   render();
   if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
 }
@@ -142,7 +169,7 @@ $("next").onclick = () => { view = new Date(view.getFullYear(), view.getMonth() 
 $("month").onchange = () => { view = new Date(+$("year").value, +$("month").value, 1); render(); };
 $("year").onchange = () => { view = new Date(+$("year").value, +$("month").value, 1); render(); };
 $("clear").onclick = () => { selected = null; $("fieldText").textContent = "Select a date"; $("fieldText").className = "ph";
-                             $("go").disabled = true; $("go").textContent = GO_LABEL; render(); };
+                             $("go").disabled = true; $("go").textContent = GO_LABEL; $("info").innerHTML = ""; render(); };
 $("today").onclick = () => pick(TODAY);
 
 const firstNext = new Date(TODAY.getFullYear(), TODAY.getMonth() + 1, 1);
