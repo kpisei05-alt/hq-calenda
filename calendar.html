@@ -64,12 +64,22 @@
          box-shadow:0 6px 10px -8px rgba(0,0,0,.25); }
   h1 .kh-flag { width:27px; height:18px; vertical-align:-3px; }
   .top { position:sticky; }
-  /* window buttons (Telegram only):  □ maximize / restore   ✕ close */
-  .wc { position:absolute; right:6px; top:max(4px, var(--tg-content-safe-area-inset-top, 0px)); display:none; z-index:6; }
-  .wc.on { display:flex; }
-  .wc button { width:44px; height:32px; border:none; background:none; color:#333; font-size:16px; cursor:pointer; border-radius:4px; }
-  .wc button:hover { background:#e9e9ec; }
-  .wc #wcClose:hover { background:#e81123; color:#fff; }
+  /* window buttons like Windows:  —  □  ✕ */
+  .win { position:absolute; right:4px; top:calc(2px + var(--tg-content-safe-area-inset-top, 0px) + var(--tg-safe-area-inset-top, 0px));
+         display:flex; z-index:6; }
+  .win button { width:40px; height:30px; border:none; background:transparent; color:#1d1d1f; cursor:pointer;
+                display:flex; align-items:center; justify-content:center; border-radius:4px; padding:0; }
+  .win button:hover { background:#e9e9ec; }
+  .win button.x:hover { background:#e81123; color:#fff; }
+  .win button.on { color:#b0b0b5; }
+  .win svg { width:11px; height:11px; stroke:currentColor; stroke-width:1.1; fill:none; shape-rendering:crispEdges; }
+  h1 { padding-right:126px; }
+  /* — minimized: the top panel is one slim line  ‹ December 2026 ›  — □ ✕ */
+  .top.min { padding-bottom:3px; }
+  .top.min h1, .top.min .sub, .top.min .pick, .top.min .title .kh { display:none; }
+  .top.min .head { margin:0; padding-right:126px; }
+  .top.min .title .en { font-size:16px; }
+  .top.min .nav { width:30px; height:30px; font-size:17px; }
   .top { padding-top:max(8px, calc(var(--tg-content-safe-area-inset-top, 0px) + var(--tg-safe-area-inset-top, 0px))); }
   body.yearonly #grid, body.yearonly .legend, body.yearonly #det, body.yearonly #selM { display:none; }
   body.yearonly #list { margin-top:6px; }
@@ -130,7 +140,11 @@
 <body>
 <div class="wrap">
   <div class="top" id="top">
-  <div class="wc" id="wc"><button id="wcMax" title="Maximize">□</button><button id="wcClose" title="Close">✕</button></div>
+  <div class="win">
+    <button id="wMin" title="បង្រួម / Minimize" aria-label="Minimize"><svg viewBox="0 0 11 11"><path d="M0 5.5h11"/></svg></button>
+    <button id="wMax" title="ពង្រីក / Maximize" aria-label="Maximize"><svg viewBox="0 0 11 11"><rect x=".5" y=".5" width="10" height="10"/></svg></button>
+    <button id="wClose" class="x" title="បិទ / Close" aria-label="Close"><svg viewBox="0 0 11 11"><path d="M.5.5l10 10M10.5.5l-10 10"/></svg></button>
+  </div>
   <h1><span id="h1flag"></span> ប្រតិទិន / Calendar</h1>
   <p class="sub">ថ្ងៃឈប់សម្រាកសាធារណៈ · ច័ន្ទគតិ · ថ្ងៃសីល — Public holidays · Khmer lunar · Holy days</p>
 
@@ -147,7 +161,7 @@
 
   <div class="card det" id="det"></div>
   <div class="card list" id="list"></div>
-  <div class="btns"><button id="todayBtn">ថ្ងៃនេះ / Today</button><button id="yearBtn">ឆ្នាំទាំងមូល / Whole year</button></div>
+  <div class="btns"><button id="todayBtn">ថ្ងៃនេះ / Today</button><button id="yearBtn">🇰🇭 ថ្ងៃឈប់សម្រាក / Holidays</button></div>
   <div class="btns"><button class="pr half" id="printBtn">🖨 ព្រីន / Print</button><button class="pr half" id="printYearBtn">🖨 ព្រីនប្រតិទិនទាំងមូល / Whole Year</button></div>
   <p class="note" id="note"></p>
 </div>
@@ -193,7 +207,7 @@ function expected(y) { return !CAL.official_years.includes(y); }
 function setYearMode(on) {
   yearMode = on;
   document.body.classList.toggle("yearonly", on);
-  $("yearBtn").textContent = on ? "📅 ប្រតិទិន / Calendar" : "ឆ្នាំទាំងមូល / Whole year";
+  $("yearBtn").textContent = on ? "📅 ប្រតិទិន / Calendar" : "🇰🇭 ថ្ងៃឈប់សម្រាក / Holidays";
 }
 
 function render() {
@@ -368,20 +382,30 @@ function startPrint(kind) {
 $("printBtn").onclick = () => startPrint(yearMode ? "list" : "month");
 $("printYearBtn").onclick = () => startPrint("year");
 
-// ---------- □ maximize (full screen) / restore and ✕ close: only inside Telegram ----------
-if (tg && tg.initData) {
-  $("wc").classList.add("on");
-  const canFull = typeof tg.requestFullscreen === "function" && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0");
-  const showMax = () => { $("wcMax").textContent = tg.isFullscreen ? "❐" : "□"; $("wcMax").title = tg.isFullscreen ? "Restore" : "Maximize"; };
-  if (canFull) {
-    $("wcMax").onclick = () => { try { tg.isFullscreen ? tg.exitFullscreen() : tg.requestFullscreen(); } catch (e) {} };
-    tg.onEvent("fullscreenChanged", showMax);
-    showMax();
-  } else {
-    $("wcMax").onclick = () => { try { tg.expand(); } catch (e) {} };      // older Telegram: open to full height
-  }
-  $("wcClose").onclick = () => tg.close();
+// ---------- — □ ✕ : minimize the top panel, maximize (full screen in Telegram), close ----------
+const ICON_MAX = '<svg viewBox="0 0 11 11"><rect x=".5" y=".5" width="10" height="10"/></svg>';
+const ICON_RESTORE = '<svg viewBox="0 0 11 11"><rect x=".5" y="2.5" width="8" height="8"/><path d="M2.5 2.5V.5h8v8h-2"/></svg>';
+const canFull = () => !!(tg && tg.initData && typeof tg.requestFullscreen === "function" && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0"));
+function setMin(on) {                                  // — : the top panel becomes one slim line
+  $("top").classList.toggle("min", on);
+  $("wMin").classList.toggle("on", on);
+  try { localStorage.setItem("hq_cal_min", on ? "1" : "0"); } catch (e) {}
 }
+function maxIcon() {
+  const full = canFull() && tg.isFullscreen;
+  $("wMax").innerHTML = full ? ICON_RESTORE : ICON_MAX;
+  $("wMax").title = full ? "បន្ថយ / Restore" : "ពង្រីក / Maximize";
+}
+$("wMin").onclick = () => setMin(true);
+$("wMax").onclick = () => {                            // □ : open the top panel again; when it is open: full screen / back
+  if ($("top").classList.contains("min")) { setMin(false); return; }
+  if (canFull()) { try { tg.isFullscreen ? tg.exitFullscreen() : tg.requestFullscreen(); } catch (e) {} }
+  else if (tg && tg.expand) { try { tg.expand(); } catch (e) {} }
+};
+$("wClose").onclick = () => { if (tg && tg.initData) tg.close(); else window.close(); };   // ✕ : close the calendar
+if (canFull()) { try { tg.onEvent("fullscreenChanged", maxIcon); } catch (e) {} }
+maxIcon();
+try { if (localStorage.getItem("hq_cal_min") === "1") setMin(true); } catch (e) {}
 
 // ?view=year&y=2027 (bot's "Holidays 2027" button): open straight on the year's holiday list
 if (q.get("view") === "year") {
