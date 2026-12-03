@@ -38,10 +38,10 @@
   .day.hol button { color:var(--accent); font-weight:700; background:var(--accent-soft); }
   .day.hol.sel button { background:var(--accent); color:#fff; }
   .day.holy button::after { content:""; position:absolute; left:50%; bottom:3px; width:4px; height:4px; margin-left:-2px; border-radius:50%; background:#b7791f; }
-  .info { font-size:13px; margin-top:8px; line-height:1.45; }
+  .info { font-size:15px; margin-top:8px; line-height:1.45; }
   .info .kh { color:#4a4a4f; }
   .info .h { color:var(--accent); margin-top:4px; }
-  .legend { font-size:11px; color:#8a8a8f; padding:2px 6px 4px; }
+  .legend { font-size:12.5px; color:#8a8a8f; padding:2px 6px 4px; }
   .foot { display:flex; justify-content:space-between; border-top:1px solid var(--line); margin-top:8px; padding:10px 6px 6px; }
   .foot button { border:none; background:none; font-size:15px; font-weight:600; cursor:pointer; padding:6px 4px; }
   .foot .clear { color:#4a4a4f; } .foot .today { color:var(--accent); }
@@ -51,6 +51,7 @@
         background:var(--accent); color:#fff; font-size:16px; font-weight:600; cursor:pointer; }
   .go:disabled { background:#d9b9bb; }
   .note { font-size:12px; color:#8a8a8f; margin-top:10px; }
+  .kh-flag { vertical-align:-2px; border-radius:2px; box-shadow:0 0 0 .5px rgba(0,0,0,.25); }
 </style>
 </head>
 <body>
@@ -87,9 +88,10 @@
   <p class="note" id="note">Saturday / Sunday → the bot uses Friday's NBC rate.</p>
 </div>
 <button class="go" id="go" disabled>Make notice</button>
-<p id="ver" style="text-align:center;font-size:11px;color:#b0b0b5;margin:0 0 76px">calendar v4 · 2026-12-03</p>
+<p id="ver" style="text-align:center;font-size:11px;color:#b0b0b5;margin:0 0 76px">calendar v5 · 2026-12-03</p>
 
 <script>
+const FLAG = "<svg class=\"kh-flag\" viewBox=\"0 0 30 20\" width=\"21\" height=\"14\" aria-label=\"Cambodia\"><rect width=\"30\" height=\"20\" fill=\"#032EA1\"/><rect y=\"5\" width=\"30\" height=\"10\" fill=\"#E00025\"/><g fill=\"#fff\"><rect x=\"7\" y=\"12.6\" width=\"16\" height=\"1.4\"/><rect x=\"8.4\" y=\"11\" width=\"13.2\" height=\"1.6\"/><path d=\"M13.6 11 15 5.3 16.4 11zM10.3 11 11.2 7.4 12.1 11zM17.9 11 18.8 7.4 19.7 11zM8.5 11 9.1 8.9 9.7 11zM20.3 11 20.9 8.9 21.5 11z\"/></g></svg>";
 const tg = window.Telegram && window.Telegram.WebApp;
 // ?mode=exchange (💱 Exchange Rate) or ?mode=notice (📝 Rate Notice, default)
 const MODE = new URLSearchParams(location.search).get("mode") === "exchange" ? "exchange" : "notice";
@@ -149,7 +151,7 @@ function info(d) {
   const k = iso(d);
   let h = `<div class="kh">ថ្ងៃ${KH_D[d.getDay()]} ទី${KN(d.getDate())} ខែ${KH_M[d.getMonth()]} ឆ្នាំ${KN(d.getFullYear())}` +
           (CAL.lunar[k] ? ` · 🌙 ${CAL.lunar[k]}` : "") + (HOLY.has(k) ? " · ☸ ថ្ងៃសីល" : "") + `</div>`;
-  (CAL.holidays[k] || []).forEach(x => h += `<div class="h">🎌 ${x.kh}<br><span style="color:#6b6b70">${x.en}</span></div>`);
+  (CAL.holidays[k] || []).forEach(x => h += `<div class="h">${FLAG} ${x.kh}<br><span style="color:#6b6b70">${x.en}</span></div>`);
   $("info").innerHTML = h;
 }
 

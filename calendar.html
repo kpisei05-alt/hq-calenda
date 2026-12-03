@@ -9,22 +9,22 @@
 <style>
   :root { --accent:#7b1f24; --soft:#f6e9ea; --text:#1d1d1f; --muted:#8a8a8f; --line:#e6e6ea; --bg:#fff; --holy:#b7791f; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,"Khmer OS Siemreap","Khmer OS System",sans-serif; background:var(--bg); color:var(--text); }
-  .wrap { max-width:440px; margin:0 auto; padding:14px 12px 28px; }
-  h1 { font-size:17px; font-weight:600; margin:0; }
-  .sub { font-size:12px; color:var(--muted); margin:2px 0 12px; }
+  body { margin:0; font-size:15px; font-family:-apple-system,"Segoe UI",Roboto,"Khmer OS Siemreap","Khmer UI","Leelawadee UI","Khmer OS System",sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width:560px; margin:0 auto; padding:14px 12px 28px; }
+  h1 { font-size:20px; font-weight:600; margin:0; }
+  .sub { font-size:13.5px; color:var(--muted); margin:2px 0 12px; }
   .head { display:flex; align-items:center; justify-content:space-between; margin:4px 0 8px; }
   .nav { width:38px; height:38px; border:none; background:var(--soft); color:var(--accent); font-size:20px; border-radius:50%; cursor:pointer; }
   .nav:disabled { opacity:.35; }
   .title { text-align:center; }
-  .title .en { font-size:17px; font-weight:700; }
-  .title .kh { font-size:13px; color:#555; }
+  .title .en { font-size:20px; font-weight:700; }
+  .title .kh { font-size:15px; color:#555; }
   .pick { display:flex; gap:6px; justify-content:center; margin-bottom:8px; }
-  .pick select { border:1px solid var(--line); border-radius:8px; padding:4px 6px; font-size:14px; background:#fff; }
+  .pick select { border:1px solid var(--line); border-radius:8px; padding:5px 8px; font-size:15px; background:#fff; }
   .grid { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; }
-  .dow { text-align:center; font-size:11px; color:var(--muted); padding:4px 0; line-height:1.25; }
+  .dow { text-align:center; font-size:13px; font-weight:600; color:var(--muted); padding:4px 0; line-height:1.25; }
   .dow.we { color:var(--accent); }
-  .cell { min-height:62px; border:1px solid var(--line); border-radius:9px; padding:3px 3px 2px; cursor:pointer; position:relative; background:#fff; }
+  .cell { min-height:78px; border:1px solid var(--line); border-radius:9px; padding:3px 3px 2px; cursor:pointer; position:relative; background:#fff; }
   .cell.other { opacity:.35; }
   .cell.we .n { color:var(--accent); }
   .cell.hol { background:var(--soft); border-color:#e7c4c6; }
@@ -32,37 +32,44 @@
   .cell.co { background:#eef4ff; border-color:#c9daf8; }
   .cell.today { outline:2px solid var(--accent); outline-offset:-2px; }
   .cell.sel { box-shadow:0 0 0 2px #1d1d1f inset; }
-  .n { font-size:16px; font-weight:700; line-height:1.1; }
-  .kn { font-size:10px; color:#666; float:right; }
-  .lu { font-size:9.5px; color:#666; margin-top:2px; line-height:1.2; }
-  .dot { position:absolute; right:3px; bottom:3px; font-size:10px; }
-  .hn { font-size:9px; color:var(--accent); line-height:1.15; margin-top:1px; max-height:2.3em; overflow:hidden; }
+  .n { font-size:18px; font-weight:700; line-height:1.1; }
+  .kn { font-size:11.5px; color:#666; position:absolute; right:4px; top:4px; }
+  @media (max-width:430px) { .n { font-size:16px; } .kn { font-size:10px; right:3px; } }
+  @media (max-width:340px) { .kn { display:none; } }
+  .lu { font-size:12px; color:#555; margin-top:3px; line-height:1.25; }
+  .dot { position:absolute; right:3px; bottom:2px; font-size:13px; }
+  .hn { font-size:11px; font-weight:600; color:var(--accent); line-height:1.25; margin-top:2px; max-height:2.6em; overflow:hidden; }
   .card { margin-top:12px; border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
-  .card h3 { margin:0 0 6px; font-size:14px; }
-  .det .big { font-size:15px; font-weight:600; }
-  .det .kh { font-size:14px; }
-  .det .lun { font-size:13px; color:#555; margin-top:3px; }
-  .tag { display:inline-block; font-size:11px; padding:1px 7px; border-radius:10px; background:var(--soft); color:var(--accent); margin-top:6px; }
+  .card h3 { margin:0 0 8px; font-size:16px; }
+  .det .big { font-size:17px; font-weight:600; }
+  .det .kh { font-size:16px; }
+  .det .lun { font-size:15px; color:#555; margin-top:3px; }
+  .tag { display:inline-block; font-size:13px; padding:1px 7px; border-radius:10px; background:var(--soft); color:var(--accent); margin-top:6px; }
   .tag.holy { background:#fbf1de; color:var(--holy); }
   .tag.exp { background:#eee; color:#555; }
-  .hl { margin-top:6px; padding:6px 8px; border-left:3px solid var(--accent); background:var(--soft); border-radius:0 8px 8px 0; font-size:13px; }
-  .hl .en { color:#555; font-size:12px; }
-  .list .row { display:flex; gap:10px; padding:7px 0; border-top:1px solid var(--line); font-size:13px; }
+  .hl { margin-top:6px; padding:6px 8px; border-left:3px solid var(--accent); background:var(--soft); border-radius:0 8px 8px 0; font-size:15px; }
+  .hl .en { color:#555; font-size:13.5px; }
+  .list .row { display:flex; gap:12px; padding:8px 0; border-top:1px solid var(--line); font-size:15px; line-height:1.45; }
   .list .row:first-of-type { border-top:none; }
-  .list .d { min-width:74px; color:var(--accent); font-weight:600; }
-  .list .en { color:#555; font-size:12px; }
-  .legend { display:flex; flex-wrap:wrap; gap:10px; font-size:11px; color:#555; margin-top:8px; }
+  .list .d { min-width:84px; color:var(--accent); font-weight:600; }
+  .list .en { color:#555; font-size:13.5px; }
+  .legend { display:flex; flex-wrap:wrap; gap:12px; font-size:13px; color:#555; margin-top:8px; }
   .legend span::before { content:""; display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:4px; vertical-align:-1px; background:var(--soft); border:1px solid #e7c4c6; }
   .legend .l2::before { background:#eef4ff; border-color:#c9daf8; }
   .legend .l3::before { content:"☸"; background:none; border:none; width:auto; height:auto; color:var(--holy); }
   .btns { display:flex; gap:8px; margin-top:10px; }
-  .btns button { flex:1; height:38px; border-radius:10px; border:1px solid var(--line); background:#fff; font-size:13px; font-weight:600; color:var(--accent); cursor:pointer; }
-  .note { font-size:11px; color:var(--muted); margin-top:10px; }
+  .btns button { flex:1; height:44px; border-radius:10px; border:1px solid var(--line); background:#fff; font-size:15px; font-weight:600; color:var(--accent); cursor:pointer; }
+  .note { font-size:13px; color:var(--muted); margin-top:10px; }
+  .top { position:sticky; top:0; z-index:5; background:var(--bg); margin:0 -12px; padding:8px 12px 4px;
+         box-shadow:0 6px 10px -8px rgba(0,0,0,.25); }
+  h1 .kh-flag { width:27px; height:18px; vertical-align:-3px; }
+  .kh-flag { vertical-align:-2px; border-radius:2px; box-shadow:0 0 0 .5px rgba(0,0,0,.25); }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>📅 ប្រតិទិន / Calendar</h1>
+  <div class="top" id="top">
+  <h1><span id="h1flag"></span> ប្រតិទិន / Calendar</h1>
   <p class="sub">ថ្ងៃឈប់សម្រាកសាធារណៈ · ច័ន្ទគតិ · ថ្ងៃសីល — Public holidays · Khmer lunar · Holy days</p>
 
   <div class="head">
@@ -71,6 +78,7 @@
     <button class="nav" id="next" aria-label="Next month">›</button>
   </div>
   <div class="pick"><select id="selM"></select><select id="selY"></select></div>
+  </div>
 
   <div class="grid" id="grid"></div>
   <div class="legend"><span>ថ្ងៃឈប់សម្រាក Holiday</span><span class="l2">ក្រុមហ៊ុន Company</span><span class="l3">ថ្ងៃសីល Holy day</span></div>
@@ -81,6 +89,8 @@
   <p class="note" id="note"></p>
 </div>
 <script>
+const FLAG = "<svg class=\"kh-flag\" viewBox=\"0 0 30 20\" width=\"21\" height=\"14\" aria-label=\"Cambodia\"><rect width=\"30\" height=\"20\" fill=\"#032EA1\"/><rect y=\"5\" width=\"30\" height=\"10\" fill=\"#E00025\"/><g fill=\"#fff\"><rect x=\"7\" y=\"12.6\" width=\"16\" height=\"1.4\"/><rect x=\"8.4\" y=\"11\" width=\"13.2\" height=\"1.6\"/><path d=\"M13.6 11 15 5.3 16.4 11zM10.3 11 11.2 7.4 12.1 11zM17.9 11 18.8 7.4 19.7 11zM8.5 11 9.1 8.9 9.7 11zM20.3 11 20.9 8.9 21.5 11z\"/></g></svg>";
+document.getElementById("h1flag").innerHTML = FLAG;
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 const CAL = window.HQ_CAL || {holidays:{}, lunar:{}, holy:[], eras:[], official_years:[], range:[2026,2030]};
@@ -152,7 +162,7 @@ function detail() {
   let h = `<div class="big">${EN_D[d.getDay()]}, ${d.getDate()} ${EN_M[d.getMonth()]} ${d.getFullYear()}</div>` +
           `<div class="kh">ថ្ងៃ${KH_D[d.getDay()]} ទី${KN(d.getDate())} ខែ${KH_M[d.getMonth()]} ឆ្នាំ${KN(d.getFullYear())}</div>`;
   if (CAL.lunar[key]) h += `<div class="lun">🌙 ថ្ងៃ${KH_D[d.getDay()]} ${CAL.lunar[key].replace(" ", " ខែ")} ${eraOf(key)}</div>`;
-  hol.forEach(x => h += `<div class="hl">🎌 ${x.kh}<div class="en">${x.en !== x.kh ? x.en : ""}${x.kind === "company" ? (x.en !== x.kh ? " · " : "") + "company day off" : ""}</div></div>`);
+  hol.forEach(x => h += `<div class="hl">${FLAG} ${x.kh}<div class="en">${x.en !== x.kh ? x.en : ""}${x.kind === "company" ? (x.en !== x.kh ? " · " : "") + "company day off" : ""}</div></div>`);
   if (HOLY.has(key)) h += `<span class="tag holy">☸ ថ្ងៃសីល / Buddhist holy day</span> `;
   if (hol.some(x => x.kind === "expected")) h += `<span class="tag exp">expected</span>`;
   $("det").innerHTML = h;
@@ -162,7 +172,7 @@ function list() {
   const y = view.getFullYear(), m = view.getMonth();
   const prefix = yearMode ? `${y}-` : `${y}-${String(m + 1).padStart(2, "0")}-`;
   const keys = Object.keys(CAL.holidays).filter(k => k.startsWith(prefix)).sort();
-  let h = `<h3>🎌 ${yearMode ? `ថ្ងៃឈប់សម្រាក ឆ្នាំ${KN(y)} / Holidays ${y}` : `ថ្ងៃឈប់សម្រាក ខែ${KH_M[m]} / Holidays in ${EN_M[m]}`} (${keys.reduce((n, k) => n + CAL.holidays[k].length, 0)})</h3>`;
+  let h = `<h3>${FLAG} ${yearMode ? `ថ្ងៃឈប់សម្រាក ឆ្នាំ${KN(y)} / Holidays ${y}` : `ថ្ងៃឈប់សម្រាក ខែ${KH_M[m]} / Holidays in ${EN_M[m]}`} (${keys.reduce((n, k) => n + CAL.holidays[k].length, 0)})</h3>`;
   if (!keys.length) h += `<div style="font-size:13px;color:#888">គ្មានថ្ងៃឈប់សម្រាក / No public holidays</div>`;
   keys.forEach(k => {
     const d = new Date(k + "T00:00:00");
