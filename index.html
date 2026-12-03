@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>HQ Finance – Pick date</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root { --accent:#7b1f24; --accent-soft:#f6e9ea; --text:#1d1d1f; --muted:#a3a3a8; --line:#e6e6ea; --bg:#ffffff; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,"Khmer OS Siemreap",sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width:380px; margin:0 auto; padding:18px 16px 90px; }
+  h1 { font-size:17px; font-weight:600; margin:0 0 4px; }
+  .sub { font-size:13px; color:#6b6b70; margin:0 0 14px; }
+  label { font-size:13px; color:#6b6b70; display:block; margin-bottom:6px; }
+  .field { display:flex; align-items:center; gap:10px; width:100%; height:48px; padding:0 14px; border:1.5px solid var(--accent);
+           border-radius:10px; font-size:16px; background:#fff; cursor:pointer; user-select:none; }
+  .field svg { flex:none; }
+  .field .ph { color:var(--muted); }
+  .cal { margin-top:8px; border:1px solid var(--line); border-radius:14px; padding:14px 12px 6px; box-shadow:0 6px 24px rgba(0,0,0,.08); background:#fff; }
+  .cal[hidden] { display:none; }
+  .head { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .nav { width:36px; height:36px; border:none; background:none; font-size:20px; border-radius:50%; cursor:pointer; color:var(--text); }
+  .nav:disabled { color:#d0d0d4; cursor:default; }
+  .title { display:flex; gap:6px; align-items:center; }
+  .title select { border:none; font-weight:700; font-size:16px; background:none; color:var(--text); padding:4px 2px; appearance:none; -webkit-appearance:none; cursor:pointer; }
+  .title .chev { font-size:11px; color:#6b6b70; }
+  .grid { display:grid; grid-template-columns:repeat(7,1fr); text-align:center; row-gap:4px; }
+  .dow { font-size:12px; color:#6b6b70; padding:4px 0 8px; }
+  .day { height:40px; display:flex; align-items:center; justify-content:center; }
+  .day button { width:38px; height:38px; border-radius:50%; border:none; background:none; font-size:15px; color:var(--text); cursor:pointer; }
+  .day.other button { color:var(--muted); }
+  .day.today button { border:1.5px solid var(--accent); color:var(--accent); font-weight:600; }
+  .day.sel button { background:var(--accent); color:#fff; font-weight:700; border:none; }
+  .day button:disabled { color:#dcdcdf; cursor:default; }
+  .foot { display:flex; justify-content:space-between; border-top:1px solid var(--line); margin-top:8px; padding:10px 6px 6px; }
+  .foot button { border:none; background:none; font-size:15px; font-weight:600; cursor:pointer; padding:6px 4px; }
+  .foot .clear { color:#4a4a4f; } .foot .today { color:var(--accent); }
+  .quick { margin-top:14px; width:100%; height:44px; border-radius:10px; border:1px solid var(--line); background:var(--accent-soft);
+           color:var(--accent); font-size:15px; font-weight:600; cursor:pointer; }
+  .go { position:fixed; left:16px; right:16px; bottom:16px; max-width:348px; margin:0 auto; height:50px; border:none; border-radius:12px;
+        background:var(--accent); color:#fff; font-size:16px; font-weight:600; cursor:pointer; }
+  .go:disabled { background:#d9b9bb; }
+  .note { font-size:12px; color:#8a8a8f; margin-top:10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="h1">📝 Exchange Rate Notice</h1>
+  <p class="sub" id="sub">Pick the NBC rate date. The letter is for that date's month.</p>
+
+  <label for="field">Please select date</label>
+  <div class="field" id="field" role="button" tabindex="0">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4a4a4f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>
+    <span id="fieldText" class="ph">Select a date</span>
+  </div>
+
+  <div class="cal" id="cal">
+    <div class="head">
+      <button class="nav" id="prev" aria-label="Previous month">‹</button>
+      <div class="title">
+        <select id="month" aria-label="Month"></select>
+        <select id="year" aria-label="Year"></select>
+        <span class="chev">▾</span>
+      </div>
+      <button class="nav" id="next" aria-label="Next month">›</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="foot">
+      <button class="clear" id="clear">Clear</button>
+      <button class="today" id="today">Today</button>
+    </div>
+  </div>
+
+  <button class="quick" id="quick"></button>
+  <p class="note" id="note">Saturday / Sunday → the bot uses Friday's NBC rate.</p>
+</div>
+<button class="go" id="go" disabled>Make notice</button>
+
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+// ?mode=exchange (💱 Exchange Rate) or ?mode=notice (📝 Rate Notice, default)
+const MODE = new URLSearchParams(location.search).get("mode") === "exchange" ? "exchange" : "notice";
+const GO_LABEL = MODE === "exchange" ? "Show rate" : "Make notice";
+if (tg) { tg.ready(); tg.expand(); }
+
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const DOW = ["Su","Mo","Tu","We","Th","Fr","Sa"];
+// today in Phnom Penh time (UTC+7)
+const now = new Date(Date.now() + (new Date().getTimezoneOffset() + 420) * 60000);
+const TODAY = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const MAX = MODE === "exchange"
+  ? new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + 1)   // NBC publishes up to tomorrow
+  : new Date(TODAY.getFullYear(), TODAY.getMonth() + 2, 0);              // last day of next month
+const MIN_YEAR = TODAY.getFullYear() - 3;
+
+let view = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1);
+let selected = null;
+
+const $ = id => document.getElementById(id);
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const nice = d => `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+const same = (a,b) => a && b && a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate();
+
+for (let m = 0; m < 12; m++) $("month").add(new Option(MONTHS[m], m));
+for (let y = MIN_YEAR; y <= MAX.getFullYear(); y++) $("year").add(new Option(y, y));
+
+function render() {
+  $("month").value = view.getMonth();
+  $("year").value = view.getFullYear();
+  $("prev").disabled = view.getFullYear() === MIN_YEAR && view.getMonth() === 0;
+  $("next").disabled = new Date(view.getFullYear(), view.getMonth() + 1, 1) > MAX;
+  const g = $("grid"); g.innerHTML = "";
+  DOW.forEach(d => { const e = document.createElement("div"); e.className = "dow"; e.textContent = d; g.appendChild(e); });
+  const start = new Date(view.getFullYear(), view.getMonth(), 1 - view.getDay());
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    const cell = document.createElement("div");
+    cell.className = "day" + (d.getMonth() !== view.getMonth() ? " other" : "") +
+                     (same(d, TODAY) ? " today" : "") + (same(d, selected) ? " sel" : "");
+    const b = document.createElement("button");
+    b.textContent = d.getDate();
+    b.disabled = d > MAX;
+    b.onclick = () => pick(d);
+    cell.appendChild(b); g.appendChild(cell);
+  }
+}
+
+function pick(d) {
+  selected = d;
+  if (d.getMonth() !== view.getMonth() || d.getFullYear() !== view.getFullYear()) view = new Date(d.getFullYear(), d.getMonth(), 1);
+  $("fieldText").textContent = nice(d); $("fieldText").className = "";
+  $("go").disabled = false; $("go").textContent = `${GO_LABEL} · ${nice(d)}`;
+  render();
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+}
+
+$("field").onclick = () => { $("cal").hidden = !$("cal").hidden; render(); };
+$("prev").onclick = () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); render(); };
+$("next").onclick = () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); render(); };
+$("month").onchange = () => { view = new Date(+$("year").value, +$("month").value, 1); render(); };
+$("year").onchange = () => { view = new Date(+$("year").value, +$("month").value, 1); render(); };
+$("clear").onclick = () => { selected = null; $("fieldText").textContent = "Select a date"; $("fieldText").className = "ph";
+                             $("go").disabled = true; $("go").textContent = GO_LABEL; render(); };
+$("today").onclick = () => pick(TODAY);
+
+const firstNext = new Date(TODAY.getFullYear(), TODAY.getMonth() + 1, 1);
+if (MODE === "exchange") {
+  $("h1").textContent = "💱 NBC Exchange Rate";
+  $("sub").textContent = "Pick a date to get NBC's official rate and PDF.";
+  $("note").textContent = "Saturday / Sunday → the bot shows Friday's NBC rate.";
+  const tomorrow = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + 1);
+  $("quick").textContent = `⭐ Tomorrow · ${nice(tomorrow)}`;
+  $("quick").onclick = () => pick(tomorrow);
+  document.title = "HQ Finance – Exchange rate";
+} else {
+  $("quick").textContent = `⭐ 1st of next month · ${nice(firstNext)}`;
+  $("quick").onclick = () => pick(firstNext);
+}
+
+$("go").onclick = () => {
+  if (!selected) return;
+  const payload = JSON.stringify({ action: MODE, date: iso(selected) });
+  if (tg && tg.sendData) tg.sendData(payload);      // the bot receives it and answers in the chat
+  else alert("Open this page from the bot's menu button in Telegram.");
+};
+pick(MODE === "exchange" ? TODAY : firstNext);      // something is already selected – one tap to confirm
+</script>
+</body>
+</html>
