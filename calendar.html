@@ -161,7 +161,7 @@
 
   <div class="card det" id="det"></div>
   <div class="card list" id="list"></div>
-  <div class="btns"><button id="todayBtn">ថ្ងៃនេះ / Today</button><button id="yearBtn">🇰🇭 ថ្ងៃឈប់សម្រាក / Holidays</button></div>
+  <div class="btns"><button id="todayBtn">ថ្ងៃនេះ / Today</button><button id="yearBtn">ថ្ងៃឈប់សម្រាក / Holidays</button></div>
   <div class="btns"><button class="pr half" id="printBtn">🖨 ព្រីន / Print</button><button class="pr half" id="printYearBtn">🖨 ព្រីនប្រតិទិនទាំងមូល / Whole Year</button></div>
   <p class="note" id="note"></p>
 </div>
@@ -207,7 +207,7 @@ function expected(y) { return !CAL.official_years.includes(y); }
 function setYearMode(on) {
   yearMode = on;
   document.body.classList.toggle("yearonly", on);
-  $("yearBtn").textContent = on ? "📅 ប្រតិទិន / Calendar" : "🇰🇭 ថ្ងៃឈប់សម្រាក / Holidays";
+  $("yearBtn").innerHTML = on ? "📅 ប្រតិទិន / Calendar" : "ថ្ងៃឈប់សម្រាក / Holidays";
 }
 
 function render() {
