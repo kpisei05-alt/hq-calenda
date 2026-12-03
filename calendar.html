@@ -68,31 +68,55 @@
   .list .row { cursor:pointer; border-radius:8px; }
   .list .row:active { background:var(--soft); }
   .kh-flag { vertical-align:-2px; border-radius:2px; box-shadow:0 0 0 .5px rgba(0,0,0,.25); }
-  .btns #printBtn { flex:0 0 auto; padding:0 14px; background:var(--accent); color:#fff; border-color:var(--accent); }
-  #ptitle, #pfoot { display:none; }
-  /* ---------- printing: the holiday list (or the month shown) on A4 ---------- */
-  @page { size:A4; margin:14mm 14mm 12mm; }
+  .btns { flex-wrap:wrap; }
+  .btns .pr { background:var(--accent); color:#fff; border-color:var(--accent); height:auto; min-height:44px; padding:6px 8px; line-height:1.3; }
+  .btns .half { flex:1 1 45%; }
+  /* ---------- printing: own A4 pages, page margin 0 = no browser date / title / link on the paper ---------- */
+  #printArea { display:none; }
+  @page { size:A4; margin:0; }
   @media print {
     * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-    body { background:#fff; }
-    .wrap { max-width:none; padding:0; }
-    .top, .btns, .note, .legend, #det { display:none !important; }
-    #ptitle { display:block; text-align:center; margin:0 0 10px; padding-bottom:8px; border-bottom:2px solid var(--accent); }
-    #ptitle .t { font-size:20px; font-weight:700; color:var(--accent); }
-    #ptitle .t .kh-flag { width:33px; height:22px; vertical-align:-4px; margin-right:6px; }
-    #ptitle .s { font-size:13px; color:#555; margin-top:4px; }
-    #pfoot { display:block; font-size:11px; color:#777; margin-top:10px; text-align:right; }
-    .card { border:none; padding:0; margin-top:6px; }
-    #list h3 { display:none; }
-    .list .row { font-size:14px; padding:7px 4px; break-inside:avoid; page-break-inside:avoid; border-top:1px solid #ddd; }
-    .list .row:first-of-type { border-top:1px solid #ddd; }
-    .list .row:last-of-type { border-bottom:1px solid #ddd; }
-    .list .d { min-width:110px; }
-    .list .en { font-size:12.5px; }
-    .grid { break-inside:avoid; }
-    .cell { min-height:92px; }
-    .cell.sel, .cell.today { outline:none; box-shadow:none; }
+    html, body { margin:0; padding:0; background:#fff; }
+    body > :not(#printArea) { display:none !important; }
+    #printArea { display:block !important; position:static !important; }
   }
+  #printArea { color:#1d1d1f; font-family:Arial,"Khmer OS System","Khmer OS Siemreap","Khmer UI","Leelawadee UI",sans-serif; }
+  #printArea .pg { position:relative; width:210mm; height:296.5mm; overflow:hidden; break-after:page; page-break-after:always; background:#fff; }
+  #printArea .pg:last-child { break-after:auto; page-break-after:auto; }
+  #printArea .ct { position:absolute; top:12mm; left:13mm; right:13mm; bottom:11mm; display:flex; flex-direction:column; }
+  #printArea .kh-flag { width:9mm; height:6mm; vertical-align:-1.2mm; margin-right:2mm; box-shadow:none; }
+  #printArea .hd { text-align:center; }
+  #printArea .yr { font-size:14pt; font-weight:bold; color:#4a4a4f; padding-bottom:1.5mm; border-bottom:.5mm solid #7b1f24; }
+  #printArea h2 { margin:1.5mm 0 0; font-size:24pt; color:#7b1f24; line-height:1.4; }
+  #printArea h2 .kh { font-family:"Khmer OS Muol Light","Khmer OS Muol","Khmer OS System","Khmer UI",sans-serif; font-weight:normal; font-size:21pt; }
+  #printArea .era { font-size:12.5pt; color:#555; margin:0 0 3mm; }
+  #printArea .mg { flex:none; display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); border-top:.3mm solid #c9c9ce; border-left:.3mm solid #c9c9ce; }
+  #printArea .mg > div { border-right:.3mm solid #c9c9ce; border-bottom:.3mm solid #c9c9ce; overflow:hidden; }
+  #printArea .dw { background:#7b1f24; color:#fff; text-align:center; padding:1mm 0 .8mm; line-height:1.35; }
+  #printArea .dw b { font-size:13.5pt; display:block; } #printArea .dw span { font-size:11pt; color:#f3dadb; }
+  #printArea .c { padding:.8mm 1.6mm; background:#fff; }
+  #printArea .c.we { background:#fafafa; } #printArea .c.hol { background:#f6e9ea; } #printArea .c.co { background:#eef4ff; }
+  #printArea .dh { display:flex; justify-content:space-between; align-items:baseline; }
+  #printArea .n { font-size:22pt; font-weight:bold; line-height:1.05; }
+  #printArea .kn { font-size:14pt; color:#6b6b70; position:static; display:block; }
+  #printArea .red .n, #printArea .red .kn { color:#7b1f24; } #printArea .blue .n { color:#1f4e9b; }
+  #printArea .lu { font-size:12.5pt; color:#3a3a3f; white-space:nowrap; line-height:1.3; }
+  #printArea .holy { color:#b7791f; }
+  #printArea .hn { max-height:none; overflow:visible; font-weight:normal; margin-top:.4mm; line-height:1.25; color:#7b1f24; font-size:calc(12pt * var(--hs,1)); }
+  #printArea .hn b { display:block; } #printArea .hn i { font-size:.86em; font-style:normal; display:block; line-height:1.15; }
+  #printArea .co .hn { color:#1f4e9b; }
+  #printArea .ml { margin-top:3mm; font-size:calc(13.5pt * var(--ls,1)); }
+  #printArea .ml h3 { margin:0 0 1.2mm; font-size:1.05em; color:#7b1f24; }
+  #printArea .ml h3 .kh-flag { width:7.5mm; height:5mm; vertical-align:-.9mm; }
+  #printArea .r { display:flex; gap:4mm; padding:1.6mm 0; border-bottom:.25mm solid #e2e2e6; line-height:1.55; }
+  #printArea .r .d { min-width:30mm; font-weight:bold; font-size:.95em; color:#7b1f24; }
+  #printArea .r .d span { display:block; font-weight:normal; color:#888; font-size:.85em; }
+  #printArea .r .t i { display:block; font-style:normal; font-size:.82em; color:#555; line-height:1.3; }
+  #printArea .r.co .d { color:#1f4e9b; }
+  #printArea .lg { margin-top:1.5mm; font-size:11.5pt; color:#6b6b70; display:flex; gap:6mm; flex-wrap:wrap; }
+  #printArea .sw { display:inline-block; width:3.6mm; height:3.6mm; vertical-align:-.5mm; margin-right:1.2mm; border:.3mm solid; }
+  #printArea .src { font-size:10.5pt; color:#8a8a8f; margin-top:1mm; }
+  #printArea .pno { position:absolute; right:13mm; bottom:5mm; font-size:9.5pt; color:#aaa; }
 </style>
 </head>
 <body>
@@ -109,16 +133,16 @@
   <div class="pick"><select id="selM"></select><select id="selY"></select></div>
   </div>
 
-  <div id="ptitle"></div>
   <div class="grid" id="grid"></div>
   <div class="legend"><span>ថ្ងៃឈប់សម្រាក Holiday</span><span class="l2">ក្រុមហ៊ុន Company</span><span class="l3">ថ្ងៃសីល Holy day</span></div>
 
   <div class="card det" id="det"></div>
   <div class="card list" id="list"></div>
-  <div class="btns"><button id="todayBtn">ថ្ងៃនេះ / Today</button><button id="yearBtn">ឆ្នាំទាំងមូល / Whole year</button><button id="printBtn">🖨 ព្រីន / Print</button></div>
+  <div class="btns"><button id="todayBtn">ថ្ងៃនេះ / Today</button><button id="yearBtn">ឆ្នាំទាំងមូល / Whole year</button></div>
+  <div class="btns"><button class="pr half" id="printBtn">🖨 ព្រីន / Print</button><button class="pr half" id="printYearBtn">🖨 ព្រីនប្រតិទិនទាំងមូល / Whole Year</button></div>
   <p class="note" id="note"></p>
-  <div id="pfoot"></div>
 </div>
+<div id="printArea"></div>
 <script>
 const FLAG = "<svg class=\"kh-flag\" viewBox=\"0 0 30 20\" width=\"21\" height=\"14\" aria-label=\"Cambodia\"><rect width=\"30\" height=\"20\" fill=\"#032EA1\"/><rect y=\"5\" width=\"30\" height=\"10\" fill=\"#E00025\"/><g fill=\"#fff\"><rect x=\"7\" y=\"12.6\" width=\"16\" height=\"1.4\"/><rect x=\"8.4\" y=\"11\" width=\"13.2\" height=\"1.6\"/><path d=\"M13.6 11 15 5.3 16.4 11zM10.3 11 11.2 7.4 12.1 11zM17.9 11 18.8 7.4 19.7 11zM8.5 11 9.1 8.9 9.7 11zM20.3 11 20.9 8.9 21.5 11z\"/></g></svg>";
 document.getElementById("h1flag").innerHTML = FLAG;
@@ -183,7 +207,7 @@ function render() {
       (off.length ? " hol" : co.length ? " co" : "") + (key === iso(TODAY) ? " today" : "") + (sel && key === iso(sel) ? " sel" : "");
     const lu = (CAL.lunar[key] || "").split(" ")[0];
     c.innerHTML = `<span class="n">${d.getDate()}</span><span class="kn">${KN(d.getDate())}</span>` +
-      `<div class="lu">${lu}</div>` + (hol.length ? `<div class="hn">${hol[0].kh.split(" (")[0]}</div>` : "") +
+      `<div class="lu">${lu}</div>` + (hol.length ? `<div class="hn">${hol[0].s || hol[0].kh.split(" (")[0]}</div>` : "") +
       (HOLY.has(key) ? `<span class="dot" style="color:var(--holy)">☸</span>` : "");
     c.onclick = () => { sel = d; if (d.getMonth() !== m) view = new Date(d.getFullYear(), d.getMonth(), 1); render(); };
     g.appendChild(c);
@@ -230,31 +254,110 @@ $("next").onclick = () => { view = yearMode ? new Date(view.getFullYear() + 1, 0
 $("selM").onchange = $("selY").onchange = () => { view = new Date(+$("selY").value, +$("selM").value, 1); render(); };
 $("todayBtn").onclick = () => { sel = TODAY; view = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1); setYearMode(false); render(); };
 $("yearBtn").onclick = () => { setYearMode(!yearMode); render(); window.scrollTo({top: 0}); };
-// ---------- 🖨 Print: the printer dialog of the phone / computer ----------
-function printHeader() {
-  const y = view.getFullYear(), m = view.getMonth();
-  const n = Object.keys(CAL.holidays).filter(k => k.startsWith(yearMode ? `${y}-` : `${y}-${String(m + 1).padStart(2, "0")}-`))
-              .reduce((t, k) => t + CAL.holidays[k].length, 0);
-  $("ptitle").innerHTML = `<div class="t">${FLAG}${yearMode ? `ថ្ងៃឈប់សម្រាកសាធារណៈ ឆ្នាំ${KN(y)} / Public Holidays ${y}`
-      : `ប្រតិទិន ខែ${KH_M[m]} ឆ្នាំ${KN(y)} / ${EN_M[m]} ${y}`}</div>` +
-    `<div class="s">${yearMode ? `${KN(n)} ថ្ងៃ / ${n} days · ` : ""}${expected(y)
-      ? "គណនាតាមច្បាប់ (រង់ចាំអនុក្រឹត្យផ្លូវការ) / expected dates" : "តាមអនុក្រឹត្យផ្លូវការ / official sub-decree list"}</div>`;
-  $("pfoot").textContent = `Printed ${TODAY.getDate()} ${EN_M[TODAY.getMonth()]} ${TODAY.getFullYear()} · HQ Finance`;
+// ---------- 🖨 Print: our own A4 pages (no browser header / footer), then the printer dialog ----------
+const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pad = n => String(n).padStart(2, "0");
+const SRC = y => expected(y) ? "ថ្ងៃឈប់សម្រាកគណនាតាមច្បាប់ រង់ចាំអនុក្រឹត្យផ្លូវការ / expected dates – waiting for the official list"
+                             : "តាមអនុក្រឹត្យ និងសេចក្តីសម្រេចក្រុមហ៊ុន / official sub-decree list";
+const PDOW = [["អាទិត្យ","Sun"],["ចន្ទ","Mon"],["អង្គារ","Tue"],["ពុធ","Wed"],["ព្រហស្បតិ៍","Thu"],["សុក្រ","Fri"],["សៅរ៍","Sat"]];
+function holKeys(prefix) { return Object.keys(CAL.holidays).filter(k => k.startsWith(prefix)).sort(); }
+function rowHtml(k, x) {
+  const d = new Date(k + "T00:00:00");
+  const en = x.kind === "company" ? (x.en !== x.kh ? x.en + " · " : "") + "company day off" : x.en;
+  return `<div class="r${x.kind === "company" ? " co" : ""}"><div class="d">${d.getDate()} ${EN_M[d.getMonth()].slice(0, 3)}` +
+         `<span>${EN_D[d.getDay()]}</span></div><div class="t">${esc(x.kh)}<i>${esc(en)}</i></div></div>`;
 }
-window.addEventListener("beforeprint", printHeader);
-$("printBtn").onclick = () => {
-  printHeader();
-  const inTelegram = tg && tg.initData;                     // Telegram's window cannot print:
-  if (inTelegram) {                                         // open the same page in the browser, it prints there
-    const u = new URL(location.href);
-    u.searchParams.set("print", "1");
-    if (yearMode) { u.searchParams.set("view", "year"); u.searchParams.set("y", view.getFullYear()); }
-    else { u.searchParams.delete("view"); u.searchParams.set("m", `${view.getFullYear()}-${String(view.getMonth() + 1).padStart(2, "0")}`); }
-    tg.openLink(u.toString());
-  } else {
-    window.print();
+function monthPage(y, m) {
+  const first = iso(new Date(y, m, 1)), last = iso(new Date(y, m + 1, 0));
+  const eras = [...new Set([eraOf(first), eraOf(last)])].filter(Boolean).join(" → ");
+  const start = new Date(y, m, 1 - new Date(y, m, 1).getDay());
+  const weeks = Math.ceil((new Date(y, m, 1).getDay() + new Date(y, m + 1, 0).getDate()) / 7);
+  let g = PDOW.map(([k, e]) => `<div class="dw"><b>${k}</b><span>${e}</span></div>`).join("");
+  for (let i = 0; i < weeks * 7; i++) {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    if (d.getMonth() !== m) { g += `<div class="c"></div>`; continue; }
+    const key = iso(d), hol = CAL.holidays[key] || [];
+    const pub = hol.some(h => h.kind !== "company"), co = hol.some(h => h.kind === "company"), we = d.getDay() % 6 === 0;
+    const cls = "c" + (pub ? " hol" : co ? " co" : we ? " we" : "") + (pub || we ? " red" : co ? " blue" : "");
+    g += `<div class="${cls}"><div class="dh"><div class="n">${d.getDate()}</div><div class="kn">${KN(d.getDate())}</div></div>` +
+         `<div class="lu">${(CAL.lunar[key] || "").split(" ")[0]}${HOLY.has(key) ? ' <span class="holy">☸</span>' : ""}</div>` +
+         hol.slice(0, 2).map(h => `<div class="hn"><b>${esc(h.s || h.kh)}</b><i>${esc(h.se || "")}</i></div>`).join("") + `</div>`;
   }
-};
+  const keys = holKeys(`${y}-${pad(m + 1)}-`), n = keys.reduce((t, k) => t + CAL.holidays[k].length, 0);
+  let list = `<h3>${FLAG}ថ្ងៃឈប់សម្រាក ខែ${KH_M[m]} / Holidays in ${EN_M[m]} (${n})</h3>`;
+  if (!n) list += `<div class="src" style="font-size:12pt">គ្មានថ្ងៃឈប់សម្រាកសាធារណៈ / No public holidays</div>`;
+  keys.forEach(k => CAL.holidays[k].forEach(x => list += rowHtml(k, x)));
+  return `<section class="pg"><div class="ct"><div class="hd"><div class="yr">${FLAG}ប្រតិទិនឆ្នាំ${KN(y)} · Calendar ${y}</div>` +
+    `<h2><span class="kh">ខែ${KH_M[m]}</span> · ${EN_M[m]} ${y}</h2><div class="era">${eras}</div></div>` +
+    `<div class="mg" style="grid-template-rows:auto repeat(${weeks}, calc(var(--rm, 30) * 1mm))">${g}</div>` +
+    `<div class="ml">${list}</div><div class="lg">` +
+    `<span><span class="sw" style="background:#f6e9ea;border-color:#e7c4c6"></span>ថ្ងៃឈប់សម្រាក Public holiday</span>` +
+    `<span><span class="sw" style="background:#eef4ff;border-color:#c9daf8"></span>ក្រុមហ៊ុន Company day off</span>` +
+    `<span><span class="holy">☸</span> ថ្ងៃសីល Buddhist holy day</span></div><div class="src">${SRC(y)}</div></div></section>`;
+}
+function fitMonths(area) {          // calendar rows as tall as the page allows; shrink only what does not fit
+  area.querySelectorAll(".ct").forEach(c => {
+    const over = () => c.scrollHeight > c.clientHeight + 1;
+    let rm = 40, ls = 1; c.style.setProperty("--rm", rm);
+    while (over() && rm > 27) { rm -= 0.5; c.style.setProperty("--rm", rm); }
+    while (over() && ls > 0.8) { ls -= 0.02; c.style.setProperty("--ls", ls); }
+    while (over() && rm > 20) { rm -= 0.5; c.style.setProperty("--rm", rm); }
+  });
+  area.querySelectorAll(".mg .c").forEach(cell => {
+    const over = () => cell.scrollHeight > cell.clientHeight + 1;
+    let hs = 1;
+    while (over() && hs > 0.75) { hs -= 0.05; cell.style.setProperty("--hs", hs); }
+    if (over()) cell.querySelectorAll(".hn i").forEach(i => i.style.display = "none");
+    while (over() && hs > 0.6) { hs -= 0.05; cell.style.setProperty("--hs", hs); }
+  });
+}
+function listPages(area, y) {       // holiday list of the year, as many A4 pages as needed
+  const keys = holKeys(`${y}-`), n = keys.reduce((t, k) => t + CAL.holidays[k].length, 0);
+  const rows = []; keys.forEach(k => CAL.holidays[k].forEach(x => rows.push(rowHtml(k, x))));
+  const head = `<div class="hd"><div class="yr" style="font-size:16pt;color:#7b1f24">${FLAG}ថ្ងៃឈប់សម្រាកសាធារណៈ ឆ្នាំ${KN(y)} / Public Holidays ${y}</div>` +
+               `<div class="era" style="margin:1.5mm 0 2mm">${KN(n)} ថ្ងៃ / ${n} days · ${SRC(y)}</div></div>`;
+  let page = null, body = null;
+  const newPage = first => {
+    area.insertAdjacentHTML("beforeend", `<section class="pg"><div class="ct">${first ? head : ""}<div class="ml" style="margin-top:0"></div></div></section>`);
+    page = area.lastElementChild.querySelector(".ct"); body = page.querySelector(".ml");
+  };
+  newPage(true);
+  for (const r of rows) {
+    body.insertAdjacentHTML("beforeend", r);
+    if (page.scrollHeight > page.clientHeight + 1 && body.children.length > 1) { body.lastElementChild.remove(); newPage(false); body.insertAdjacentHTML("beforeend", r); }
+  }
+}
+function buildPrint(kind) {         // kind: "list" | "month" | "year"
+  const area = $("printArea"), y = view.getFullYear();
+  area.innerHTML = "";
+  area.style.cssText = "display:block; position:absolute; left:-10000px; top:0;";   // laid out (to measure), off screen
+  if (kind === "list") listPages(area, y);
+  else {
+    const months = kind === "year" ? [...Array(12).keys()] : [view.getMonth()];
+    area.innerHTML = months.map(m => monthPage(y, m)).join("");
+    fitMonths(area);
+  }
+  const pages = area.querySelectorAll(".pg");
+  if (pages.length > 1) pages.forEach((p, i) => p.insertAdjacentHTML("beforeend", `<div class="pno">${i + 1} / ${pages.length}</div>`));
+  area.style.cssText = "";
+  document.title = kind === "list" ? `Public Holidays ${y}` : kind === "year" ? `Calendar ${y}` : `Calendar ${EN_M[view.getMonth()]} ${y}`;
+}
+function startPrint(kind) {
+  if (tg && tg.initData) {          // Telegram's window cannot print: the same page opens in the browser and prints there
+    const u = new URL(location.href);
+    u.hash = "";                    // never pass Telegram's login data on to the browser
+    u.searchParams.set("print", kind);
+    u.searchParams.set("y", view.getFullYear());
+    u.searchParams.set("m", `${view.getFullYear()}-${pad(view.getMonth() + 1)}`);
+    if (kind === "list") u.searchParams.set("view", "year"); else u.searchParams.delete("view");
+    tg.openLink(u.toString());
+    return;
+  }
+  buildPrint(kind);
+  setTimeout(() => window.print(), 200);
+}
+$("printBtn").onclick = () => startPrint(yearMode ? "list" : "month");
+$("printYearBtn").onclick = () => startPrint("year");
 
 // ?view=year&y=2027 (bot's "Holidays 2027" button): open straight on the year's holiday list
 if (q.get("view") === "year") {
@@ -263,8 +366,8 @@ if (q.get("view") === "year") {
   setYearMode(true);
 }
 render();
-if (q.get("print") === "1") {                               // opened by 🖨 Print from Telegram
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => { printHeader(); window.print(); }, 500));
+if (["list", "month", "year"].includes(q.get("print"))) {   // opened by 🖨 Print from Telegram
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => startPrint(q.get("print")), 400));
 }
 </script>
 </body>
