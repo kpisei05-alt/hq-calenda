@@ -63,6 +63,16 @@
   .top { position:sticky; top:0; z-index:5; background:var(--bg); margin:0 -12px; padding:8px 12px 4px;
          box-shadow:0 6px 10px -8px rgba(0,0,0,.25); }
   h1 .kh-flag { width:27px; height:18px; vertical-align:-3px; }
+  .top { position:sticky; }
+  .tgl { position:absolute; right:12px; top:8px; width:34px; height:30px; border:1px solid var(--line); border-radius:8px;
+         background:#fff; color:var(--accent); font-size:15px; cursor:pointer; z-index:6; }
+  /* minimized: one slim line  ‹ December 2026 › */
+  .top.min { padding:4px 12px 3px; }
+  .top.min h1, .top.min .sub, .top.min .pick, .top.min .title .kh { display:none; }
+  .top.min .head { margin:0; padding-right:42px; }
+  .top.min .title .en { font-size:16px; }
+  .top.min .nav { width:30px; height:30px; font-size:17px; }
+  .top.min .tgl { top:4px; }
   body.yearonly #grid, body.yearonly .legend, body.yearonly #det, body.yearonly #selM { display:none; }
   body.yearonly #list { margin-top:6px; }
   .list .row { cursor:pointer; border-radius:8px; }
@@ -122,6 +132,7 @@
 <body>
 <div class="wrap">
   <div class="top" id="top">
+  <button class="tgl" id="tgl" title="Minimize / Maximize" aria-label="Minimize / Maximize">▲</button>
   <h1><span id="h1flag"></span> ប្រតិទិន / Calendar</h1>
   <p class="sub">ថ្ងៃឈប់សម្រាកសាធារណៈ · ច័ន្ទគតិ · ថ្ងៃសីល — Public holidays · Khmer lunar · Holy days</p>
 
@@ -358,6 +369,16 @@ function startPrint(kind) {
 }
 $("printBtn").onclick = () => startPrint(yearMode ? "list" : "month");
 $("printYearBtn").onclick = () => startPrint("year");
+
+// ---------- ▲ / ▼ minimize or maximize the panel at the top ----------
+function setMin(on) {
+  $("top").classList.toggle("min", on);
+  $("tgl").textContent = on ? "▼" : "▲";
+  $("tgl").title = on ? "Maximize / ពង្រីក" : "Minimize / បង្រួម";
+  try { localStorage.setItem("hq_cal_min", on ? "1" : "0"); } catch (e) {}
+}
+$("tgl").onclick = () => setMin(!$("top").classList.contains("min"));
+try { if (localStorage.getItem("hq_cal_min") === "1") setMin(true); } catch (e) {}
 
 // ?view=year&y=2027 (bot's "Holidays 2027" button): open straight on the year's holiday list
 if (q.get("view") === "year") {
