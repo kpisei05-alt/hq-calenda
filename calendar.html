@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>ប្រតិទិន / Calendar – HQ Finance</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="calendar_data.js"></script>
+<script>/* calendar data with the page's own ?v=…, so an updated file is never taken from the cache */
+document.write('<script src="calendar_data.js?v=' + encodeURIComponent(new URLSearchParams(location.search).get("v") || Date.now()) + '"><\/script>');</script>
 <style>
   :root { --accent:#7b1f24; --soft:#f6e9ea; --text:#1d1d1f; --muted:#8a8a8f; --line:#e6e6ea; --bg:#fff; --holy:#b7791f; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
