@@ -41,6 +41,10 @@
   .sentbox[hidden] { display:none; }
   .sentbox .sline { font-size:13.5px; color:var(--ok); margin-bottom:6px; line-height:1.55; }
   .sentbox input { background:#fff; }
+  .sentbox .sedit { font-size:13px; color:#8a5200; background:#fff4e0; border-radius:8px; padding:6px 9px; margin-bottom:6px; line-height:1.55; }
+  .sentbox .sedit[hidden] { display:none; }
+  .card.editing { border-color:var(--ok); box-shadow:0 0 0 2px var(--okbg); }
+  .savebtn { border:none; background:var(--ok); color:#fff; border-radius:9px; padding:5px 11px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; margin-right:4px; }
   .hit { display:flex; gap:8px; align-items:flex-start; background:#fff; border-radius:10px; padding:8px 10px; margin-top:6px; }
   .hit .body { flex:1; min-width:0; } .hit .tt { font-weight:600; line-height:1.5; }
   .hit .meta { font-size:12.5px; color:#55555a; margin-top:2px; line-height:1.5; }
@@ -60,28 +64,32 @@
   .close { border:none; background:none; color:var(--accent); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
   select.task { white-space:normal; }
   .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  /* month calendar */
-  .mfield { display:flex; align-items:center; gap:10px; width:100%; min-height:48px; padding:8px 14px; border:1.5px solid var(--accent);
-            border-radius:10px; background:#fff; font:inherit; font-size:15px; color:var(--text); cursor:pointer; text-align:left; }
-  .mfield .mtext { flex:1; line-height:1.5; } .mfield .mtext small { color:var(--muted); font-size:12.5px; }
-  .mfield .chev { color:var(--muted); font-size:12px; }
-  .mcal { margin-top:8px; border:1px solid var(--line); border-radius:14px; padding:12px; background:#fff; box-shadow:0 6px 24px rgba(0,0,0,.08); }
-  .mcal[hidden] { display:none; }
-  .mhead { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
-  .mnav { width:38px; height:38px; border:none; border-radius:50%; background:none; font-size:24px; line-height:1; cursor:pointer; color:var(--text); }
-  .mnav:disabled { color:#d0d0d4; cursor:default; }
-  .mtitle { border:none; background:none; font:inherit; font-size:16px; font-weight:700; color:var(--accent); cursor:pointer; padding:6px 12px; border-radius:10px; }
-  .mtitle:hover { background:var(--soft); }
-  .mgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
-  .mgrid button { border:1.5px solid var(--line); background:#fff; border-radius:12px; padding:9px 4px; font:inherit; font-size:14px;
-                  color:var(--text); cursor:pointer; line-height:1.35; }
-  .mgrid button small { display:block; font-size:11.5px; color:var(--muted); }
-  .mgrid button.now { border-color:var(--accent); color:var(--accent); font-weight:600; }
-  .mgrid button.sel { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700; }
-  .mgrid button.sel small { color:#f3d9db; }
-  .mgrid button:disabled { color:#cfcfd4; border-color:#f0f0f2; cursor:default; } .mgrid button:disabled small { color:#dcdce0; }
-  .mquick { display:flex; gap:8px; margin-top:10px; }
-  .mquick button { flex:1; border:none; background:var(--soft); color:var(--accent); border-radius:10px; padding:8px; font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+  /* month picker – same look as the date picker of the exchange-rate page */
+  .dpfield { display:flex; align-items:center; gap:10px; width:100%; height:48px; padding:0 14px; border:1.5px solid var(--accent);
+             border-radius:10px; font-size:16px; background:#fff; cursor:pointer; user-select:none; }
+  .dpfield svg { flex:none; } .dpfield .mtext { flex:1; line-height:1.4; } .dpfield .mtext small { color:var(--muted); font-size:13px; }
+  .dpcal { margin-top:8px; border:1px solid var(--line); border-radius:14px; padding:14px 12px 6px; box-shadow:0 6px 24px rgba(0,0,0,.08);
+           background:#fff; max-width:380px; }
+  .dpcal[hidden] { display:none; }
+  .dphead { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .dpnav { width:36px; height:36px; border:none; background:none; font-size:22px; border-radius:50%; cursor:pointer; color:var(--text); line-height:1; }
+  .dpnav:disabled { color:#d0d0d4; cursor:default; }
+  .dptitle { display:flex; gap:4px; align-items:center; }
+  .dptitle select { border:none; font-weight:700; font-size:16px; background:none; color:var(--text); padding:4px 2px; width:auto;
+                    appearance:none; -webkit-appearance:none; cursor:pointer; }
+  .dptitle .chev { font-size:12px; color:#6b6b70; }
+  .dpgrid { display:grid; grid-template-columns:repeat(7,1fr); text-align:center; row-gap:4px; }
+  .dpdow { font-size:12px; color:#6b6b70; padding:4px 0 8px; }
+  .dpday { height:40px; display:flex; align-items:center; justify-content:center; }
+  .dpday button { width:38px; height:38px; border-radius:50%; border:none; background:none; font:inherit; font-size:15px; color:var(--text); cursor:pointer; }
+  .dpday.other button { color:var(--muted); }
+  .dpday.today button { border:1.5px solid var(--accent); color:var(--accent); font-weight:700; background:var(--soft); }
+  .dpday button:disabled { color:#dcdcdf; cursor:default; }
+  .dpcal.selmonth .dpday:not(.other) button { font-weight:600; }
+  .dphint { font-size:12px; color:var(--muted); text-align:center; padding:6px 0 0; }
+  .dpfoot { display:flex; justify-content:space-between; border-top:1px solid var(--line); margin-top:8px; padding:10px 6px 6px; }
+  .dpfoot button { border:none; background:none; font:inherit; font-size:15px; font-weight:600; cursor:pointer; padding:6px 4px; }
+  .dpfoot .clear { color:#4a4a4f; } .dpfoot .today { color:var(--accent); }
   .chips { display:flex; flex-wrap:wrap; gap:6px; }
   .chip { border:1.5px solid var(--line); background:#fff; border-radius:18px; padding:5px 11px; font-size:13.5px;
           cursor:pointer; color:var(--text); font-family:inherit; }
@@ -127,17 +135,21 @@
 
   <div class="box">
     <h2>📅 ខែរបាយការណ៍ / Report month</h2>
-    <button type="button" class="mfield" id="mfield"><span>📅</span><span class="mtext" id="mtext"></span><span class="chev">▾</span></button>
-    <div class="mcal" id="mcal" hidden>
-      <div class="mhead">
-        <button type="button" class="mnav" id="mPrev" aria-label="Previous">‹</button>
-        <button type="button" class="mtitle" id="mTitle"></button>
-        <button type="button" class="mnav" id="mNext" aria-label="Next">›</button>
+    <div class="dpfield" id="mfield" role="button" tabindex="0">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4a4a4f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>
+      <span class="mtext" id="mtext"></span>
+    </div>
+    <div class="dpcal" id="mcal" hidden>
+      <div class="dphead">
+        <button type="button" class="dpnav" id="mPrev" aria-label="Previous month">‹</button>
+        <div class="dptitle"><select id="mSelM" aria-label="Month"></select><select id="mSelY" aria-label="Year"></select><span class="chev">⌄</span></div>
+        <button type="button" class="dpnav" id="mNext" aria-label="Next month">›</button>
       </div>
-      <div class="mgrid" id="mGrid"></div>
-      <div class="mquick">
-        <button type="button" id="mLast">ខែមុន / Last month</button>
-        <button type="button" id="mThis">ខែនេះ / This month</button>
+      <div class="dpgrid" id="mGrid"></div>
+      <div class="dphint">ចុចថ្ងៃណាមួយ ដើម្បីជ្រើសខែនោះ · Tap any day to choose its month</div>
+      <div class="dpfoot">
+        <button type="button" class="clear" id="mLast">ខែមុន / Last month</button>
+        <button type="button" class="today" id="mThis">ខែនេះ / This month</button>
       </div>
     </div>
   </div>
@@ -166,6 +178,7 @@
       Choose a task from the list, or ✏️ Other to type one. You can submit part of it now and edit later.</div>
     <div class="sentbox" id="sentbox" hidden>
       <div class="sline">✅ បានបញ្ជូនរួច <b id="sentCount"></b> ការងារ · <span class="note">Sent tasks are hidden – search to edit one</span></div>
+      <div class="sedit" id="sentEdit" hidden></div>
       <input id="sq" type="search" placeholder="🔎 ស្វែងរកការងារដែលបានបញ្ជូន ដើម្បីកែ / Search a sent task to edit">
       <div id="sres"></div>
     </div>
@@ -194,7 +207,7 @@ const IN_TG = !!(tg && (tg.initData || (tg.platform && tg.platform !== "unknown"
 if (tg) { tg.ready(); tg.expand(); }
 const DEFAULT_COMPANIES = ["MRG", "HQ", "KPC", "KPU", "MRP", "KST-MRSC", "M'sPig", "OSJA", "YAMAMOTO"];
 let COMPANIES = DEFAULT_COMPANIES;   // the bot sends the current list (🏢 Companies); + companies typed on this device
-let EXTRA = [];
+let EXTRA = [], IS_ADMIN = false;
 const allComps = () => [...COMPANIES, ...EXTRA.filter(x => !COMPANIES.includes(x))];
 const arr = v => (Array.isArray(v) ? v : String(v || "").split(",")).map(x => String(x).trim()).filter((x, i, a) => x && a.indexOf(x) === i);
 const KH_MONTHS = ["មករា","កុម្ភៈ","មីនា","មេសា","ឧសភា","មិថុនា","កក្កដា","សីហា","កញ្ញា","តុលា","វិច្ឆិកា","ធ្នូ"];
@@ -373,7 +386,7 @@ function renderChips(box, options, value, onChange, more) {     // tap to add / 
     box.appendChild(b);
   }
   if (more) { const b = document.createElement("button"); b.type = "button"; b.className = "chip more"; b.textContent = "⋯ ក្រុមហ៊ុនផ្សេង / More"; b.onclick = more; box.appendChild(b); }
-  if (box.id === "company") {           // ➕ a company that is not in the list yet
+  if (box.id === "company" && IS_ADMIN) {   // ➕ a company not in the list yet (Owner / Admin only)
     const b = document.createElement("button"); b.type = "button"; b.className = "chip plus"; b.textContent = "➕ បន្ថែមក្រុមហ៊ុន / Add";
     b.onclick = () => { $("addco").hidden = false; $("addcoIn").value = ""; $("addcoIn").focus(); };
     box.appendChild(b);
@@ -418,36 +431,48 @@ function statusButtons(t, card) {
 }
 function delButton(t, i) {
   const del = document.createElement("button"); del.className = "del"; del.textContent = "✕"; del.title = "លុប / Delete";
-  del.onclick = async () => { if ((t.t || t.n) && !(await ask("លុបការងារនេះ? / Delete this task?"))) return; S.tasks.splice(i, 1); if (!S.tasks.length) S.tasks.push(newTask()); save(); renderTasks(); };
+  del.onclick = async () => {
+    if ((t.t || t.n) && !(await ask(t.sent ? "លុបការងារដែលបានបញ្ជូននេះ? (ត្រូវចុចបញ្ជូនម្ដងទៀត) / Delete this sent task? (then Submit)" : "លុបការងារនេះ? / Delete this task?"))) return;
+    if (t.sent) S.del = (S.del || 0) + 1;
+    openTasks.delete(t); S.tasks.splice(i, 1);
+    if (!S.tasks.some(x => !x.sent)) S.tasks.push(newTask());
+    save(); renderTasks();
+  };
   return del;
 }
-function renderTasks() {           // only tasks not sent yet; the sent ones are found with 🔎 search
+function renderTasks() {           // new tasks + a sent task being edited; other sent tasks: 🔎 search
   const box = $("tasks"); box.innerHTML = "";
-  let num = S.tasks.filter(t => t.sent).length;
-  S.tasks.forEach((t, i) => {
-    if (t.sent) return;
-    num += 1;
-    const card = t.t.trim() && !openTasks.has(t) ? shortCard(t, i, num) : openCard(t, i, num);
+  S.tasks.forEach((t, i) => {        // number = place in the whole report, so new tasks go on from the last one
+    if (t.sent && !openTasks.has(t)) return;
+    const card = t.t.trim() && !openTasks.has(t) ? shortCard(t, i, i + 1) : openCard(t, i, i + 1);
     card.dataset.k = i; box.appendChild(card);
   });
   renderSent();
 }
+function unsentChanges() {
+  return S.tasks.some(t => (t.sent && t.ed) || (!t.sent && t.t.trim())) || !!S.del;
+}
 function sentTasks() { return S.tasks.filter(t => t.sent); }
 function renderSent() {
   const list = sentTasks();
-  $("sentbox").hidden = !list.length;
+  $("sentbox").hidden = !list.length && !S.del;
   $("sentCount").textContent = KN(list.length);
+  const ed = list.filter(t => t.ed).length;
+  $("sentEdit").hidden = !(ed || S.del);
+  $("sentEdit").innerHTML = `✏️ កែ ${KN(ed)}` + (S.del ? ` · លុប ${KN(S.del)}` : "") +
+    ` – មិនទាន់បញ្ជូន៖ ចុច <b>📤 បញ្ជូន</b> ខាងក្រោម · Saved here, tap Submit to send`;
   const q = $("sq").value.trim().toLowerCase(), box = $("sres"); box.innerHTML = "";
   if (!q) return;
-  const hits = list.filter(t => [t.t, arr(t.c).join(" "), t.n].join(" ").toLowerCase().includes(q));
+  const hits = list.filter(t => !openTasks.has(t) && [t.t, arr(t.c).join(" "), t.n].join(" ").toLowerCase().includes(q));
   if (!hits.length) { box.innerHTML = `<div class="note">រកមិនឃើញ / Nothing found</div>`; return; }
   for (const t of hits.slice(0, 30)) {
     const row = document.createElement("div"); row.className = "hit";
     row.innerHTML = `<div class="body"><div class="tt">${esc(t.t)}</div><div class="meta">🏢 ${esc(arr(t.c).join(", ") || "—")} · ` +
-      `<span class="badge ${STATUS[t.s][0]}">${STATUS[t.s][1]}</span>${t.n.trim() ? " · 📝 " + esc(t.n.trim().slice(0, 50)) : ""}</div></div>`;
+      `<span class="badge ${STATUS[t.s][0]}">${STATUS[t.s][1]}</span>${t.n.trim() ? " · 📝 " + esc(t.n.trim().slice(0, 50)) : ""}` +
+      (t.ed ? ` · <span class="badge none">✏️ កែហើយ</span>` : "") + `</div></div>`;
     const b = document.createElement("button"); b.className = "edit"; b.textContent = "✏️ កែ / Edit";
-    b.onclick = () => {                 // bring it back into the list, open, to edit and send again
-      t.sent = false; openTasks.add(t); $("sq").value = ""; save(); renderTasks();
+    b.onclick = () => {                 // open it to edit; 💾 Save hides it again
+      openTasks.add(t); $("sq").value = ""; renderTasks();
       const c = document.querySelector(`#tasks [data-k="${S.tasks.indexOf(t)}"]`);
       if (c) c.scrollIntoView({ behavior: "smooth", block: "center" });
     };
@@ -472,9 +497,18 @@ function openCard(t, i, num) {
   const hd = document.createElement("div"); hd.className = "hd";
   hd.innerHTML = `<span class="num">${KN(num)}</span>`;
   const right = document.createElement("div");
-  if (t.t.trim()) {
-    const close = document.createElement("button"); close.className = "close"; close.textContent = "✔ រួចរាល់ការកែ / Done";
-    close.onclick = () => { openTasks.delete(t); renderTasks(); };
+  if (t.sent) {                       // a sent task opened from 🔎 search
+    const sv = document.createElement("button"); sv.className = "savebtn"; sv.textContent = "💾 រក្សាទុក / Save";
+    sv.onclick = () => {
+      if (!t.t.trim()) { fail("សូមជ្រើស ឬវាយការងារ / Choose or type the task"); return; }
+      t.ed = true; openTasks.delete(t); save(); renderTasks();
+      toast("💾 បានរក្សាទុក · ចុច 📤 បញ្ជូន ដើម្បីបញ្ជូនទៅ Bot / Saved – tap Submit to send it");
+    };
+    right.appendChild(sv);
+    card.classList.add("editing");
+  } else if (t.t.trim()) {
+    const close = document.createElement("button"); close.className = "close"; close.textContent = "💾 រក្សាទុក / Save";
+    close.onclick = () => { openTasks.delete(t); save(); renderTasks(); };
     right.appendChild(close);
   }
   right.appendChild(delButton(t, i)); hd.appendChild(right); card.appendChild(hd);
@@ -549,45 +583,42 @@ function infoProblem() {
 }
 function checkInfo() { $("errInfo").textContent = showErrors ? infoProblem() : ""; }
 
-// ---------- month calendar: any year, 12 months at a glance (tap the year for a year grid) ----------
+// ---------- month picker: a calendar like the exchange-rate date picker (tap any day = that month) ----------
 const EN_MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const EN_MONTH = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const NOW = new Date(), NOW_Y = NOW.getFullYear(), NOW_M = NOW.getMonth() + 1, MIN_Y = 2015;
-let calYear = NOW_Y, calView = "months";
+let calYear = NOW_Y, calMon = NOW_M;               // the month on show in the calendar
 function showMonth() {
   const y = +S.m.slice(0, 4), mo = +S.m.slice(5);
-  $("mtext").innerHTML = `ខែ${KH_MONTHS[mo - 1]} ឆ្នាំ${KN(y)} <small>· ${EN_MON[mo - 1]} ${y}</small>`;
+  $("mtext").innerHTML = `ខែ${KH_MONTHS[mo - 1]} ឆ្នាំ${KN(y)} <small>· ${EN_MONTH[mo - 1]} ${y}</small>`;
 }
+const ym = (y, m) => `${y}-${String(m).padStart(2, "0")}`;
 function drawCal() {
+  $("mSelM").value = String(calMon); $("mSelY").value = String(calYear);
+  $("mPrev").disabled = calYear <= MIN_Y && calMon === 1;
+  $("mNext").disabled = calYear > NOW_Y || (calYear === NOW_Y && calMon >= NOW_M);
+  $("mcal").classList.toggle("selmonth", ym(calYear, calMon) === S.m);
   const grid = $("mGrid"); grid.innerHTML = "";
-  const selY = +S.m.slice(0, 4), selM = +S.m.slice(5);
-  if (calView === "months") {
-    $("mTitle").textContent = `ឆ្នាំ${KN(calYear)} ▾`;
-    $("mPrev").disabled = calYear <= MIN_Y; $("mNext").disabled = calYear >= NOW_Y;
-    KH_MONTHS.forEach((n, i) => {
-      const b = document.createElement("button"); b.type = "button";
-      b.innerHTML = `${n}<small>${EN_MON[i]} · ${KN(String(i + 1).padStart(2, "0"))}</small>`;
-      if (calYear === selY && i + 1 === selM) b.className = "sel";
-      else if (calYear === NOW_Y && i + 1 === NOW_M) b.className = "now";
-      b.disabled = calYear === NOW_Y && i + 1 > NOW_M;              // no report for a month still to come
-      b.onclick = () => pickMonth(`${calYear}-${String(i + 1).padStart(2, "0")}`);
-      grid.appendChild(b);
-    });
-  } else {                                                          // year grid: 12 years per page
-    const first = calYear - (calYear - MIN_Y) % 12;
-    $("mTitle").textContent = `${KN(first)} – ${KN(first + 11)}`;
-    $("mPrev").disabled = first <= MIN_Y; $("mNext").disabled = first + 11 >= NOW_Y;
-    for (let y = first; y < first + 12; y++) {
-      const b = document.createElement("button"); b.type = "button"; b.innerHTML = `${KN(y)}<small>${y}</small>`;
-      b.className = y === selY ? "sel" : (y === NOW_Y ? "now" : "");
-      b.disabled = y > NOW_Y;
-      b.onclick = () => { calYear = y; calView = "months"; drawCal(); };
-      grid.appendChild(b);
-    }
+  for (const d of ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]) {
+    const h = document.createElement("div"); h.className = "dpdow"; h.textContent = d; grid.appendChild(h);
+  }
+  const first = new Date(calYear, calMon - 1, 1), start = new Date(first); start.setDate(1 - first.getDay());
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(start); d.setDate(start.getDate() + i);
+    const y = d.getFullYear(), m = d.getMonth() + 1;
+    const cell = document.createElement("div"); cell.className = "dpday";
+    if (m !== calMon) cell.classList.add("other");
+    if (d.toDateString() === NOW.toDateString()) cell.classList.add("today");
+    const b = document.createElement("button"); b.type = "button"; b.textContent = d.getDate();
+    b.disabled = y > NOW_Y || (y === NOW_Y && m > NOW_M) || y < MIN_Y;       // no report for a month still to come
+    b.title = `${EN_MONTH[m - 1]} ${y}`;
+    b.onclick = () => pickMonth(ym(y, m));
+    cell.appendChild(b); grid.appendChild(cell);
   }
 }
 function openCal(open) {
   $("mcal").hidden = !open;
-  if (open) { calYear = +S.m.slice(0, 4); calView = "months"; drawCal(); }
+  if (open) { calYear = +S.m.slice(0, 4); calMon = +S.m.slice(5); drawCal(); }
 }
 function pickMonth(m) {
   openCal(false);
@@ -595,13 +626,25 @@ function pickMonth(m) {
   if (m === S.m) return;
   showErrors = false; loadMonth(m);
 }
+function stepCal(n) {
+  calMon += n;
+  if (calMon < 1) { calMon = 12; calYear--; } else if (calMon > 12) { calMon = 1; calYear++; }
+  if (calYear > NOW_Y || (calYear === NOW_Y && calMon > NOW_M)) { calYear = NOW_Y; calMon = NOW_M; }
+  if (calYear < MIN_Y) { calYear = MIN_Y; calMon = 1; }
+  drawCal();
+}
 function setupMonth() {
+  $("mSelM").innerHTML = EN_MONTH.map((n, i) => `<option value="${i + 1}">${n}</option>`).join("");
+  const ys = []; for (let y = NOW_Y; y >= MIN_Y; y--) ys.push(y);
+  $("mSelY").innerHTML = ys.map(y => `<option value="${y}">${y}</option>`).join("");
+  $("mSelM").onchange = () => { calMon = +$("mSelM").value; stepCal(0); };
+  $("mSelY").onchange = () => { calYear = +$("mSelY").value; stepCal(0); };
   $("mfield").onclick = () => openCal($("mcal").hidden);
-  $("mTitle").onclick = () => { calView = calView === "months" ? "years" : "months"; drawCal(); };
-  $("mPrev").onclick = () => { calYear -= calView === "months" ? 1 : 12; calYear = Math.max(calYear, MIN_Y); drawCal(); };
-  $("mNext").onclick = () => { calYear = Math.min(calYear + (calView === "months" ? 1 : 12), NOW_Y); drawCal(); };
+  $("mfield").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCal($("mcal").hidden); } };
+  $("mPrev").onclick = () => stepCal(-1);
+  $("mNext").onclick = () => stepCal(1);
   $("mLast").onclick = () => pickMonth(lastMonth());
-  $("mThis").onclick = () => pickMonth(`${NOW_Y}-${String(NOW_M).padStart(2, "0")}`);
+  $("mThis").onclick = () => pickMonth(ym(NOW_Y, NOW_M));
 }
 for (const [id, key] of [["name", "name"], ["pos", "pos"], ["dept", "dept"]])
   $(id).oninput = () => { S[key] = $(id).value; save(); checkInfo(); };
@@ -654,7 +697,7 @@ $("send").onclick = async () => {
   }
   const finish = () => {               // after sending: every task counts as sent (hidden next time)
     if (mode !== "replace") return;
-    S.tasks = S.tasks.filter(t => t.t.trim()).map(t => ({ ...t, sent: true, o: false }));
+    S.tasks = S.tasks.filter(t => t.t.trim()).map(t => ({ ...t, sent: true, ed: false, o: false })); S.del = 0;
     S.dirty = false; store.set(draftKey(S.m), S);
   };
   const btn = $("send"); btn.disabled = true; btn.textContent = "⏳ …";
@@ -707,7 +750,7 @@ function shrink() {
 $("wMax").onclick = () => { isBig() ? shrink() : enlarge(); setTimeout(winIcons, 400); };
 $("wMin").onclick = () => { shrink(); setTimeout(winIcons, 400); };
 $("wClose").onclick = async () => {
-  if (S && S.dirty && !(await ask("បិទដោយមិនទាន់បញ្ជូន? ការកែប្រែនៅរក្សាទុកក្នុងទូរស័ព្ទ/កុំព្យូទ័រនេះ។ / Close without submitting? Your changes stay saved on this device."))) return;
+  if (S && unsentChanges() && !(await ask("បិទដោយមិនទាន់បញ្ជូន? ការកែប្រែនៅរក្សាទុកក្នុងទូរស័ព្ទ/កុំព្យូទ័រនេះ។ / Close without submitting? Your changes stay saved on this device."))) return;
   if (IN_TG && tg.close) tg.close(); else window.close();
 };
 if (tgFull()) {
@@ -722,7 +765,7 @@ winIcons();
 (async function start() {
   setupMonth();
   TASKS = store.get("hq_mr_list") || DEFAULT_TASKS; MINE = store.get(`hq_mr_mine_${uid}`) || [];
-  COMPANIES = store.get("hq_mr_comp") || DEFAULT_COMPANIES; EXTRA = store.get(`hq_mr_comp_x_${uid}`) || [];
+  COMPANIES = store.get("hq_mr_comp") || DEFAULT_COMPANIES;
   let m = new URLSearchParams(location.search).get("m") || lastMonth();
   const hash = new URLSearchParams(location.search).get("d");
   if (hash && window.DecompressionStream) {
@@ -733,6 +776,8 @@ winIcons();
       if (Array.isArray(d.l)) { TASKS = d.l; store.set("hq_mr_list", d.l); }
       if (Array.isArray(d.y)) { MINE = d.y; store.set(`hq_mr_mine_${uid}`, d.y); }
       if (Array.isArray(d.k) && d.k.length) { COMPANIES = d.k; store.set("hq_mr_comp", d.k); }
+      IS_ADMIN = d.a === 1;            // the bot tells the form who may add companies
+      if (IS_ADMIN) EXTRA = store.get(`hq_mr_comp_x_${uid}`) || [];
     } catch (e) {}
   }
   loadMonth(m);
