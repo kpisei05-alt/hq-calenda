@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>HQ Finance – Download reports</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root { --accent:#7b1f24; --soft:#f6e9ea; --text:#1d1d1f; --muted:#8a8a8f; --line:#e3e3e8; --bg:#f4f4f6; --ok:#1e7b34; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-size:15px; background:var(--bg); color:var(--text);
+         font-family:-apple-system,"Segoe UI",Roboto,"Khmer OS Battambang","Khmer OS Siemreap","Khmer UI","Leelawadee UI","Khmer OS System",sans-serif; }
+  .top { position:sticky; top:0; z-index:5; background:var(--accent); color:#fff;
+         padding:calc(12px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)) 132px 10px 16px; }
+  .top h1 { margin:0; font-size:16px; font-weight:700; line-height:1.5; } .top .en { font-size:12px; opacity:.85; }
+  .win { position:absolute; right:6px; top:calc(8px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)); display:flex; gap:2px; }
+  .win button { width:40px; height:34px; border:none; border-radius:8px; background:transparent; color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .win button:hover { background:rgba(255,255,255,.16); } .win button.x:hover { background:#e81123; }
+  .win button:disabled { opacity:.35; cursor:default; background:transparent; }
+  .win svg { width:12px; height:12px; stroke:currentColor; stroke-width:1.3; fill:none; shape-rendering:crispEdges; }
+  .wrap { max-width:560px; margin:0 auto; padding:12px 12px 110px; }
+  .box { background:#fff; border-radius:14px; padding:14px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+  h2 { font-size:15px; margin:0 0 10px; color:var(--accent); line-height:1.6; }
+  label.l { display:block; font-size:13px; color:#55555a; margin:10px 0 4px; }
+  select, input { width:100%; font:inherit; font-size:15px; color:var(--text); background:#fff; border:1.5px solid var(--line); border-radius:10px; padding:9px 11px; outline:none; }
+  select:focus, input:focus { border-color:var(--accent); }
+  .seg { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .seg button { border:1.5px solid var(--line); background:#fff; border-radius:10px; padding:9px 4px; font:inherit; font-size:14px; cursor:pointer; color:var(--text); line-height:1.4; }
+  .seg button small { display:block; font-size:11.5px; color:var(--muted); }
+  .seg button.on { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700; } .seg button.on small { color:#f3d9db; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .range { display:grid; grid-template-columns:auto 1fr 1fr; gap:8px; align-items:center; margin-top:6px; }
+  .range span { font-size:13px; color:#55555a; min-width:52px; }
+  .files label { display:flex; gap:10px; align-items:center; border:1.5px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:8px; cursor:pointer; line-height:1.45; }
+  .files label.on { border-color:var(--accent); background:var(--soft); }
+  .files input { width:20px; height:20px; accent-color:var(--accent); flex:none; }
+  .files small { display:block; color:var(--muted); font-size:12px; }
+  .files label[hidden] { display:none; }
+  .me { font-weight:700; padding:6px 0; }
+  .note { font-size:12.5px; color:var(--muted); line-height:1.55; }
+  .sum { font-size:13px; color:#55555a; text-align:center; margin-bottom:6px; line-height:1.5; }
+  .foot { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--line); padding:8px 12px 12px; z-index:6; }
+  .foot .in { max-width:560px; margin:0 auto; }
+  .send { width:100%; height:48px; border:none; border-radius:12px; background:var(--accent); color:#fff; font:inherit; font-size:16px; font-weight:700; cursor:pointer; }
+  .send:disabled { background:#c9c9ce; cursor:default; }
+  .warn { background:#fff4e0; color:#8a5200; border-radius:12px; padding:10px 12px; margin-bottom:12px; font-size:13.5px; line-height:1.55; }
+</style>
+</head>
+<body>
+<div class="top"><h1>📥 ទាញយករបាយការណ៍ប្រចាំខែ</h1><div class="en">Download monthly reports – filter</div>
+  <div class="win">
+    <button type="button" id="wMin" title="បង្រួម / Make smaller"><svg viewBox="0 0 12 12"><path d="M0 6h12"/></svg></button>
+    <button type="button" id="wMax" title="ពង្រីក / Full screen"><svg viewBox="0 0 12 12"><rect x=".5" y=".5" width="11" height="11"/></svg></button>
+    <button type="button" id="wClose" class="x" title="បិទ / Close"><svg viewBox="0 0 12 12"><path d="M.5.5l11 11M11.5.5l-11 11"/></svg></button>
+  </div>
+</div>
+<div class="wrap">
+  <div id="warn"></div>
+  <div class="box">
+    <h2>📅 រយៈពេល / Period</h2>
+    <div class="seg" id="kind">
+      <button type="button" data-k="month">ខែ<small>One month</small></button>
+      <button type="button" data-k="year">ឆ្នាំទាំងមូល<small>Whole year</small></button>
+      <button type="button" data-k="range">ចន្លោះខែ<small>From … to …</small></button>
+    </div>
+    <div id="pMonth"><label class="l">ខែ និងឆ្នាំ / Month and year</label><div class="row2"><select id="mM"></select><select id="mY"></select></div></div>
+    <div id="pYear" hidden><label class="l">ឆ្នាំ / Year</label><select id="yY"></select></div>
+    <div id="pRange" hidden>
+      <label class="l">ចន្លោះខែ / Months</label>
+      <div class="range"><span>ពី / From</span><select id="fM"></select><select id="fY"></select></div>
+      <div class="range"><span>ដល់ / To</span><select id="tM"></select><select id="tY"></select></div>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>👤 បុគ្គលិក / Staff</h2>
+    <div id="staffAdmin" hidden>
+      <input id="sq" type="search" placeholder="🔎 ស្វែងរកឈ្មោះ / Search a name">
+      <select id="staff" size="6" style="margin-top:6px"></select>
+    </div>
+    <div id="staffMe" class="me"></div>
+  </div>
+
+  <div class="box files">
+    <h2>📁 File ដែលចង់បាន / Files</h2>
+    <label data-f="overall" id="fOverall"><input type="checkbox" value="overall"><span>📑 របាយការណ៍រួមសរុប (Word)<small>Overall report: dashboard, staff, companies, every task</small></span></label>
+    <label data-f="word"><input type="checkbox" value="word" checked><span>📄 Word<small>Report in the company form</small></span></label>
+    <label data-f="excel"><input type="checkbox" value="excel" checked><span>📊 Excel + Dashboard<small>Charts, summary, every task, problems</small></span></label>
+    <label data-f="pptx"><input type="checkbox" value="pptx"><span>📽 PowerPoint<small>Slides to present (one file per person)</small></span></label>
+    <label data-f="html"><input type="checkbox" value="html"><span>🌐 Dashboard (HTML)<small>Opens in any browser, with filters</small></span></label>
+  </div>
+  <div class="note" style="text-align:center">Bot នឹងផ្ញើ File មកក្នុង Chat នេះ · The bot sends the files to this chat.</div>
+</div>
+<div class="foot"><div class="in">
+  <div class="sum" id="sum"></div>
+  <button class="send" id="go">📥 ទាញយក / Download</button>
+</div></div>
+
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+const IN_TG = !!(tg && (tg.initData || (tg.platform && tg.platform !== "unknown")));
+if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+const $ = id => document.getElementById(id);
+const KH_MONTHS = ["មករា","កុម្ភៈ","មីនា","មេសា","ឧសភា","មិថុនា","កក្កដា","សីហា","កញ្ញា","តុលា","វិច្ឆិកា","ធ្នូ"];
+const KN = s => String(s).replace(/[0-9]/g, d => "០១២៣៤៥៦៧៨៩"[d]);
+const NOW = new Date(), NY = NOW.getFullYear(), NM = NOW.getMonth() + 1;
+let D = { a: 0, me: ["", ""], s: [], y: [] };          // from the bot: admin?, me, staff list, years with reports
+let kind = "month", who = "me";
+
+function b64json(s) {
+  s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "=";
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0))));
+}
+try { const d = new URLSearchParams(location.search).get("d"); if (d) D = Object.assign(D, b64json(d)); } catch (e) {}
+const years = [...new Set([...(D.y || []), NY, NY - 1])].sort((a, b) => b - a);
+const monthOpts = KH_MONTHS.map((n, i) => `<option value="${i + 1}">ខែ${n} (${String(i + 1).padStart(2, "0")})</option>`).join("");
+const yearOpts = years.map(y => `<option value="${y}">ឆ្នាំ${KN(y)} · ${y}</option>`).join("");
+for (const id of ["mM", "fM", "tM"]) $(id).innerHTML = monthOpts;
+for (const id of ["mY", "yY", "fY", "tY"]) $(id).innerHTML = yearOpts;
+$("mM").value = NM; $("mY").value = NY; $("yY").value = NY;
+$("fM").value = 1; $("fY").value = NY; $("tM").value = NM; $("tY").value = NY;
+
+function setKind(k) {
+  kind = k;
+  for (const b of $("kind").children) b.classList.toggle("on", b.dataset.k === k);
+  $("pMonth").hidden = k !== "month"; $("pYear").hidden = k !== "year"; $("pRange").hidden = k !== "range";
+  summary();
+}
+for (const b of $("kind").children) b.onclick = () => setKind(b.dataset.k);
+
+// staff: Owner / Admin choose everybody or one person; others get only their own report
+if (D.a) {
+  $("staffAdmin").hidden = false; $("staffMe").hidden = true;
+  const draw = () => {
+    const q = $("sq").value.trim().toLowerCase();
+    const list = [["all", "👥 បុគ្គលិកទាំងអស់ / All staff"], ...D.s.filter(([u, n]) => !q || n.toLowerCase().includes(q))];
+    $("staff").innerHTML = list.map(([u, n]) => `<option value="${u}">${n.replace(/</g, "&lt;")}</option>`).join("");
+    $("staff").value = list.some(x => x[0] === who) ? who : "all"; who = $("staff").value;
+  };
+  who = "all"; draw();
+  $("sq").oninput = draw;
+  $("staff").onchange = () => { who = $("staff").value; summary(); };
+} else {
+  $("staffMe").textContent = "👤 " + (D.me[1] || "My report") + " · របាយការណ៍របស់ខ្ញុំ";
+  $("fOverall").hidden = true;
+}
+for (const l of document.querySelectorAll(".files label")) {
+  const cb = l.querySelector("input"); l.classList.toggle("on", cb.checked);
+  cb.onchange = () => { l.classList.toggle("on", cb.checked); summary(); };
+}
+for (const id of ["mM", "mY", "yY", "fM", "fY", "tM", "tY"]) $(id).onchange = summary;
+
+const ym = (y, m) => `${y}-${String(m).padStart(2, "0")}`;
+function request() {
+  const files = [...document.querySelectorAll(".files input:checked")].filter(i => !i.closest("label").hidden).map(i => i.value);
+  const r = { k: kind, u: D.a ? who : "me", f: files };
+  if (kind === "month") r.p = [ym($("mY").value, $("mM").value)];
+  else if (kind === "year") r.p = [String($("yY").value)];
+  else r.p = [ym($("fY").value, $("fM").value), ym($("tY").value, $("tM").value)].sort();
+  return r;
+}
+function label(r) {
+  if (r.k === "year") return `ឆ្នាំ${KN(r.p[0])}`;
+  const m = s => `ខែ${KH_MONTHS[+s.slice(5) - 1]} ${KN(s.slice(0, 4))}`;
+  return r.k === "month" ? m(r.p[0]) : `${m(r.p[0])} – ${m(r.p[1])}`;
+}
+function summary() {
+  const r = request();
+  const n = r.f.length;
+  const span = r.k === "range" ? ((+r.p[1].slice(0, 4) - +r.p[0].slice(0, 4)) * 12 + (+r.p[1].slice(5) - +r.p[0].slice(5)) + 1) : 0;
+  $("sum").innerHTML = `📅 ${label(r)} · 👤 ${r.u === "all" ? "ទាំងអស់" : r.u === "me" ? (D.me[1] || "ខ្ញុំ") : (D.s.find(x => x[0] === r.u) || ["", ""])[1]} · 📁 ${KN(n)} File` +
+    (span > 36 ? `<br><b style="color:#b42318">ចន្លោះខែវែងពេក (អតិបរមា ៣៦ ខែ) / At most 36 months</b>` : "");
+  $("go").disabled = !n || span > 36 || !IN_TG;
+}
+if (!IN_TG) $("warn").innerHTML = `<div class="warn">ℹ️ សូមបើកទំព័រនេះពីប៊ូតុង 📥 ក្នុង Telegram bot / Open this page from the 📥 button in the bot.</div>`;
+setKind("month");
+$("go").onclick = () => {
+  const r = request();
+  if (!r.f.length) return;
+  try { tg.HapticFeedback && tg.HapticFeedback.notificationOccurred("success"); } catch (e) {}
+  tg.sendData("RQ1:" + JSON.stringify(r));      // the bot makes the files and sends them; Telegram closes this page
+};
+
+// window buttons: □ full screen · — normal size · ✕ close
+const ICON_MAX = '<svg viewBox="0 0 12 12"><rect x=".5" y=".5" width="11" height="11"/></svg>';
+const ICON_RESTORE = '<svg viewBox="0 0 12 12"><rect x=".5" y="2.5" width="9" height="9"/><path d="M2.5 2.5V.5h9v9h-2"/></svg>';
+const tgFull = () => !!(tg && typeof tg.requestFullscreen === "function" && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0") && IN_TG);
+const isBig = () => !!((tgFull() && tg.isFullscreen) || document.fullscreenElement);
+function winIcons() { const big = isBig(); $("wMax").innerHTML = big ? ICON_RESTORE : ICON_MAX; $("wMin").disabled = !big; }
+$("wMax").onclick = () => {
+  if (isBig()) { if (tgFull() && tg.isFullscreen) tg.exitFullscreen(); else if (document.exitFullscreen) document.exitFullscreen(); }
+  else if (tgFull()) { try { tg.requestFullscreen(); } catch (e) {} }
+  else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+  setTimeout(winIcons, 400);
+};
+$("wMin").onclick = () => { if (tgFull() && tg.isFullscreen) tg.exitFullscreen(); else if (document.fullscreenElement) document.exitFullscreen(); setTimeout(winIcons, 400); };
+$("wClose").onclick = () => { if (IN_TG && tg.close) tg.close(); else window.close(); };
+if (tgFull()) { try { tg.onEvent("fullscreenChanged", winIcons); } catch (e) {} }
+document.addEventListener("fullscreenchange", winIcons);
+winIcons();
+</script>
+</body>
+</html>

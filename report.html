@@ -37,6 +37,20 @@
   textarea { resize:vertical; min-height:44px; line-height:1.55; }
   textarea.custom { margin-top:6px; }
   .chip.more { border-style:dashed; color:var(--muted); }
+  /* searchable drop list with ➕ Add New */
+  .combo { position:relative; }
+  .combo input { padding-right:34px; }
+  .combo .cbarrow { position:absolute; right:10px; top:11px; color:#6b6b70; font-size:13px; pointer-events:none; }
+  .cblist { position:absolute; left:0; right:0; top:calc(100% + 4px); z-index:20; background:#fff; border:1px solid var(--line);
+            border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,.12); max-height:240px; overflow:auto; padding:4px; }
+  .cblist[hidden] { display:none; }
+  .cblist button { display:block; width:100%; text-align:left; border:none; background:none; font:inherit; font-size:14.5px;
+                   padding:9px 10px; border-radius:8px; cursor:pointer; color:var(--text); line-height:1.45; }
+  .cblist button:hover, .cblist button.on { background:var(--soft); }
+  .cblist button.on { font-weight:700; color:var(--accent); }
+  .cblist button.cbadd { color:var(--accent); font-weight:700; border-top:1px solid var(--line); border-radius:0 0 8px 8px; }
+  .cblist .cbnone { font-size:13px; color:var(--muted); padding:8px 10px; }
+  .plan textarea { min-height:90px; }
   .sentbox { background:var(--okbg); border-radius:12px; padding:10px 12px; margin-bottom:10px; }
   .sentbox[hidden] { display:none; }
   .sentbox .sline { font-size:13.5px; color:var(--ok); margin-bottom:6px; line-height:1.55; }
@@ -134,7 +148,7 @@
   <div id="banners"></div>
 
   <div class="box">
-    <h2>📅 ខែរបាយការណ៍ / Report month</h2>
+    <h2>📅 របាយការណ៍ប្រចាំខែ / Monthly Report</h2>
     <div class="dpfield" id="mfield" role="button" tabindex="0">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4a4a4f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>
       <span class="mtext" id="mtext"></span>
@@ -157,11 +171,11 @@
   <div class="box">
     <h2>👤 ព័ត៌មានបុគ្គលិក / Staff</h2>
     <label>ឈ្មោះ / Name <span class="req">*</span></label>
-    <input id="name" autocomplete="name">
+    <div class="combo" id="cb_name"></div>
     <label>តួនាទី / Position</label>
-    <input id="pos">
+    <div class="combo" id="cb_pos"></div>
     <label>ផ្នែក / Department</label>
-    <input id="dept">
+    <div class="combo" id="cb_dept"></div>
     <label>ក្រុមហ៊ុន / Company <span class="note">(ជ្រើសបានច្រើន · choose one or more)</span></label>
     <div class="chips" id="company"></div>
     <div class="addco" id="addco" hidden>
@@ -192,6 +206,12 @@
     <div id="probs"></div>
     <button class="add" id="addProb">＋ បន្ថែមបញ្ហា / Add problem</button>
   </div>
+
+  <div class="box plan">
+    <h2>៣. ផែនការខែក្រោយ / Next month plan</h2>
+    <div class="note" style="margin-bottom:8px">សរសេរផែនការការងារសម្រាប់ខែបន្ទាប់ (ចុះបន្ទាត់បាន) · What you plan to do next month.</div>
+    <textarea id="plan" rows="4" placeholder="ឧ. បញ្ចប់ការផ្ទៀងផ្ទាត់ … / e.g. finish the … reconciliation"></textarea>
+  </div>
   <div class="note" style="text-align:center">💾 ទិន្នន័យរក្សាទុកដោយស្វ័យប្រវត្តិ ពេលអ្នកវាយ · Saved as you type</div>
 </div>
 
@@ -220,7 +240,17 @@ const DEFAULT_TASKS = [   // same as DEFAULT_TASKS in work_report.py (the bot se
   "ប្រកាសពន្ធប្រចាំខែ (Monthly Tax Return)", "ផ្ទៀងផ្ទាត់គណនីរវាងក្រុមហ៊ុន (Intercompany)",
   "វាយតម្លៃឡើងវិញអត្រាប្តូរប្រាក់ (FX Revaluation)", "ពិនិត្យតារាងតុល្យភាពសាកល្បង (Trial Balance Review)",
   "រៀបចំរបាយការណ៍ហិរញ្ញវត្ថុប្រចាំខែ (Monthly Financial Statements)"];
-const OTHER = "__other__";
+const OTHER = "__other__", ALL = "__all__";
+function addAllTasks(row) {           // 📋 All Tasks: one row for every task of the list not in the report yet
+  const have = new Set(S.tasks.map(x => x.t.trim()).filter(Boolean));
+  const todo = TASKS.filter(x => !have.has(x));
+  if (!todo.length) { fail("ការងារទាំងអស់ក្នុងបញ្ជីមានរួចហើយ / Every task of the list is already in the report"); renderTasks(); return; }
+  const rows = todo.map(x => { const n = newTask(); n.t = x; return n; });     // shown short: tap ✅ / ⏳ or ✏️
+  const at = S.tasks.indexOf(row);
+  if (!row.t.trim()) S.tasks.splice(at, 1, ...rows); else S.tasks.splice(at + 1, 0, ...rows);
+  save(); renderTasks();
+  toast(`📋 បានបង្កើត ${KN(rows.length)} ការងារ / Added ${rows.length} tasks`);
+}
 let TASKS = DEFAULT_TASKS, MINE = [];
 const LIMIT = 4000;                     // Telegram sendData: at most 4096 bytes
 const KN = s => String(s).replace(/[0-9]/g, d => "០១២៣៤៥៦៧៨៩"[d]);
@@ -300,7 +330,7 @@ function newTask() {                 // one company of my own -> already picked
 }
 function fresh(m) {
   const company = arr(profile.company);
-  return { m, name: profile.name || tgName(), pos: profile.pos || "", dept: profile.dept || DEPT_DEFAULT, company,
+  return { m, name: profile.name || tgName(), pos: profile.pos || "", dept: profile.dept || DEPT_DEFAULT, company, plan: "",
            tasks: [{ t: "", c: company.length === 1 ? [...company] : [], s: "", n: "" }],   // one row; ＋ Add task for more
            probs: [blankProb()], dirty: false };
 }
@@ -314,11 +344,12 @@ function tgName() {
   return u ? [u.first_name, u.last_name].filter(Boolean).join(" ") : "";
 }
 function fromServer(r, m) {
-  return { m, name: r.name || "", pos: r.pos || "", dept: r.dept || DEPT_DEFAULT, company: arr(r.company),
+  return { m, name: r.name || "", pos: r.pos || "", dept: r.dept || DEPT_DEFAULT, company: arr(r.company), plan: r.plan || "",
            tasks: (r.tasks || []).map(t => ({ t: t.t || "", c: arr(t.c), s: t.s || "", n: t.n || "", sent: true })),
            probs: (r.probs && r.probs.length ? r.probs : [blankProb()]).map(p => ({ p: p.p || "", c: p.c || "", s: p.s || "" })),
            dirty: false };
 }
+function thisMonth() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; }
 function lastMonth() { const d = new Date(); const y = d.getMonth() ? d.getFullYear() : d.getFullYear() - 1;
   return `${y}-${String(d.getMonth() || 12).padStart(2, "0")}`; }      // local date (not UTC)
 
@@ -365,7 +396,10 @@ function renderBanners() {
 }
 function renderAll() {
   showMonth();
-  $("name").value = S.name; $("pos").value = S.pos; $("dept").value = S.dept;
+  combo("cb_name", "name", "ជ្រើស ឬស្វែងរកឈ្មោះ / Choose or search a name");
+  combo("cb_pos", "pos", "ជ្រើស ឬស្វែងរកតួនាទី / Choose or search a position");
+  combo("cb_dept", "dept", "ជ្រើស ឬស្វែងរកផ្នែក / Choose or search a department");
+  $("plan").value = S.plan || ""; setTimeout(() => grow($("plan")), 0);
   renderChips($("company"), allComps(), S.company, v => {
     S.company = v;
     for (const t of S.tasks) if (!t.t.trim() && v.length === 1) t.c = [...v];   // empty rows follow my company
@@ -516,6 +550,7 @@ function openCard(t, i, num) {
   const sel = document.createElement("select"); sel.className = "task";
   const custom = t.o || (t.t && !TASKS.includes(t.t) && !MINE.includes(t.t));
   sel.innerHTML = `<option value="">— ជ្រើសរើសការងារ / Choose a task —</option>` +
+    `<option value="${ALL}">📋 All Tasks – ការងារទាំងអស់ក្នុងបញ្ជី</option>` +
     TASKS.map(x => `<option>${esc(x)}</option>`).join("") +
     (MINE.length ? `<optgroup label="ការងារដែលអ្នកធ្លាប់វាយ / Tasks you typed before">${MINE.map(x => `<option>${esc(x)}</option>`).join("")}</optgroup>` : "") +
     `<option value="${OTHER}">✏️ ផ្សេងៗ – វាយការងារផ្សេង / Other (type it)</option>`;
@@ -524,6 +559,7 @@ function openCard(t, i, num) {
   ta.placeholder = "វាយការងារនៅទីនេះ / Type the task here"; ta.value = custom ? t.t : ""; ta.hidden = !custom;
   sel.onchange = () => {
     openTasks.add(t);
+    if (sel.value === ALL) { addAllTasks(t); return; }
     if (sel.value === OTHER) { t.o = true; t.t = ta.value; ta.hidden = false; ta.focus(); }
     else { t.o = false; t.t = sel.value; ta.hidden = true; }
     save(); mark(card, t);
@@ -646,8 +682,49 @@ function setupMonth() {
   $("mLast").onclick = () => pickMonth(lastMonth());
   $("mThis").onclick = () => pickMonth(ym(NOW_Y, NOW_M));
 }
-for (const [id, key] of [["name", "name"], ["pos", "pos"], ["dept", "dept"]])
-  $(id).oninput = () => { S[key] = $(id).value; save(); checkInfo(); };
+$("plan").oninput = () => { S.plan = $("plan").value; save(); grow($("plan")); };
+
+// ---------- 🔎 searchable drop list (name / position / department) with ➕ Add New ----------
+const LISTS = { name: [], pos: [], dept: [] };       // the bot sends the shared lists; Add New adds here
+function listOf(key, chosen) {         // shared list + my own value (not the text being typed)
+  const own = key === "name" ? [profile.name, tgName()] : key === "dept" ? [DEPT_DEFAULT] : [];
+  return [...LISTS[key], ...own, chosen].map(x => String(x || "").trim()).filter((x, i, a) => x && a.indexOf(x) === i);
+}
+function combo(id, key, placeholder) {
+  const box = $(id); box.innerHTML = "";
+  const inp = document.createElement("input"); inp.value = S[key] || ""; inp.placeholder = placeholder; inp.autocomplete = "off";
+  const arrow = document.createElement("span"); arrow.className = "cbarrow"; arrow.textContent = "▾";
+  const list = document.createElement("div"); list.className = "cblist"; list.hidden = true;
+  let chosen = S[key] || "";
+  const set = v => { chosen = v; S[key] = v; inp.value = v; save(); checkInfo(); };
+  const pick = v => { set(v); list.hidden = true; inp.blur(); };
+  const draw = (all) => {
+    const q = all ? "" : inp.value.trim().toLowerCase();
+    const items = listOf(key, chosen).filter(x => !q || x.toLowerCase().includes(q));
+    list.innerHTML = "";
+    for (const x of items.slice(0, 60)) {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = x; if (x === S[key]) b.className = "on";
+      b.onmousedown = e => { e.preventDefault(); pick(x); };
+      list.appendChild(b);
+    }
+    if (!items.length) { const n = document.createElement("div"); n.className = "cbnone"; n.textContent = "រកមិនឃើញ / Not in the list"; list.appendChild(n); }
+    const typed = inp.value.trim(), exact = listOf(key, chosen).some(x => x.toLowerCase() === typed.toLowerCase());
+    const add = document.createElement("button"); add.type = "button"; add.className = "cbadd";
+    add.textContent = typed && !exact ? `➕ Add New: “${typed}”` : "➕ Add New";
+    add.onmousedown = e => {
+      e.preventDefault();
+      if (!typed || exact) { inp.value = ""; inp.placeholder = "វាយធាតុថ្មី រួចចុច ➕ Add New / Type the new one"; inp.focus(); draw(); return; }
+      LISTS[key] = [...LISTS[key], typed]; store.set(`hq_mr_dir_${key}`, LISTS[key]);   // the bot adds it for everybody on Submit
+      pick(typed); toast("➕ បានបន្ថែម / Added: " + typed);
+    };
+    list.appendChild(add);
+  };
+  inp.onfocus = () => { draw(true); list.hidden = false; };
+  inp.oninput = () => { S[key] = inp.value; save(); checkInfo(); draw(); list.hidden = false; };
+  inp.onblur = () => setTimeout(() => { list.hidden = true; }, 120);
+  inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); const f = list.querySelector("button"); if (f && !f.classList.contains("cbadd")) f.dispatchEvent(new MouseEvent("mousedown")); else list.hidden = true; } };
+  box.appendChild(inp); box.appendChild(arrow); box.appendChild(list);
+}
 $("addcoOk").onclick = addCompany;
 $("sq").oninput = renderSent;
 $("addcoNo").onclick = () => { $("addco").hidden = true; };
@@ -682,7 +759,8 @@ function fail(msg) { if (tg && tg.HapticFeedback) tg.HapticFeedback.notification
 $("send").onclick = async () => {
   if (!IN_TG) return;
   const pend = store.get(pendKey(S.m));
-  const head = { v: 1, m: S.m, name: S.name.trim(), pos: S.pos.trim(), dept: S.dept.trim(), company: arr(S.company) };
+  const head = { v: 1, m: S.m, name: S.name.trim(), pos: S.pos.trim(), dept: S.dept.trim(), company: arr(S.company),
+                 plan: (S.plan || "").trim() };
   let tasks, probs, mode, part;
   if (pend) { tasks = pend.tasks; probs = pend.probs; mode = "append"; part = pend.part; }
   else {
@@ -766,7 +844,8 @@ winIcons();
   setupMonth();
   TASKS = store.get("hq_mr_list") || DEFAULT_TASKS; MINE = store.get(`hq_mr_mine_${uid}`) || [];
   COMPANIES = store.get("hq_mr_comp") || DEFAULT_COMPANIES;
-  let m = new URLSearchParams(location.search).get("m") || lastMonth();
+  for (const k of ["name", "pos", "dept"]) LISTS[k] = store.get(`hq_mr_dir_${k}`) || [];
+  let m = new URLSearchParams(location.search).get("m") || thisMonth();     // opens on today's month
   const hash = new URLSearchParams(location.search).get("d");
   if (hash && window.DecompressionStream) {
     try {
@@ -776,6 +855,7 @@ winIcons();
       if (Array.isArray(d.l)) { TASKS = d.l; store.set("hq_mr_list", d.l); }
       if (Array.isArray(d.y)) { MINE = d.y; store.set(`hq_mr_mine_${uid}`, d.y); }
       if (Array.isArray(d.k) && d.k.length) { COMPANIES = d.k; store.set("hq_mr_comp", d.k); }
+      for (const [k, f] of [["name", "n"], ["pos", "q"], ["dept", "e"]]) if (Array.isArray(d[f])) LISTS[k] = d[f];
       IS_ADMIN = d.a === 1;            // the bot tells the form who may add companies
       if (IS_ADMIN) EXTRA = store.get(`hq_mr_comp_x_${uid}`) || [];
     } catch (e) {}

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>HQ Finance – Meeting minutes</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root { --accent:#7b1f24; --soft:#f6e9ea; --text:#1d1d1f; --muted:#8a8a8f; --line:#e3e3e8; --bg:#f4f4f6; --ok:#1e7b34; --okbg:#e7f4ea; --no:#b42318; --nobg:#fdecea; --blue:#1f3864; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-size:15px; background:var(--bg); color:var(--text);
+         font-family:-apple-system,"Segoe UI",Roboto,"Khmer OS Battambang","Khmer OS Siemreap","Khmer UI","Leelawadee UI","Khmer OS System",sans-serif; }
+  .top { position:sticky; top:0; z-index:5; background:var(--accent); color:#fff;
+         padding:calc(12px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)) 132px 10px 16px; }
+  .top h1 { margin:0; font-size:16px; font-weight:700; line-height:1.5; } .top .en { font-size:12px; opacity:.85; }
+  .win { position:absolute; right:6px; top:calc(8px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)); display:flex; gap:2px; }
+  .win button { width:40px; height:34px; border:none; border-radius:8px; background:transparent; color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .win button:hover { background:rgba(255,255,255,.16); } .win button.x:hover { background:#e81123; }
+  .win button:disabled { opacity:.35; cursor:default; background:transparent; }
+  .win svg { width:12px; height:12px; stroke:currentColor; stroke-width:1.3; fill:none; shape-rendering:crispEdges; }
+  .wrap { max-width:620px; margin:0 auto; padding:12px 12px 110px; }
+  .box { background:#fff; border-radius:14px; padding:14px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+  h2 { font-size:15px; margin:0 0 6px; color:var(--accent); line-height:1.6; }
+  label { display:block; font-size:13px; color:#55555a; margin:9px 0 4px; }
+  input, textarea { width:100%; font:inherit; font-size:15px; color:var(--text); background:#fff; border:1.5px solid var(--line); border-radius:10px; padding:9px 11px; outline:none; }
+  input:focus, textarea:focus { border-color:var(--accent); }
+  textarea { resize:vertical; line-height:1.55; min-height:60px; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .note { font-size:12.5px; color:var(--muted); line-height:1.55; }
+  .card { border:1.5px solid var(--line); border-radius:12px; padding:10px 12px 12px; margin:10px 0; background:#fff; }
+  .card.area { border-color:#d6c3c5; background:#fdfafa; }
+  .card .hd { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .card .hd b { color:var(--blue); }
+  .group { border-left:3px solid var(--blue); padding:2px 0 2px 10px; margin:10px 0 4px; }
+  .del { border:none; background:none; color:var(--muted); font-size:20px; cursor:pointer; padding:2px 6px; }
+  .add { width:100%; border:1.5px dashed var(--accent); color:var(--accent); background:var(--soft); border-radius:12px; padding:9px; font:inherit; font-weight:600; cursor:pointer; margin-top:4px; }
+  .add.small { width:auto; padding:6px 12px; font-size:13.5px; border-color:var(--blue); color:var(--blue); background:#eef2fa; }
+  .follow { display:flex; gap:8px; align-items:flex-start; border:1.5px solid var(--line); border-radius:10px; padding:8px 10px; margin:6px 0; }
+  .follow .t { flex:1; line-height:1.5; } .follow small { color:var(--muted); display:block; }
+  .follow button { border:1.5px solid var(--line); background:#fff; border-radius:9px; padding:6px 9px; font:inherit; font-size:13px; cursor:pointer; white-space:nowrap; }
+  .follow button.done { background:var(--okbg); border-color:var(--ok); color:var(--ok); font-weight:700; }
+  .follow button.open { background:var(--nobg); border-color:var(--no); color:var(--no); font-weight:700; }
+  .banner { border-radius:12px; padding:10px 12px; margin-bottom:12px; font-size:13.5px; line-height:1.55; }
+  .banner.warn { background:#fff4e0; color:#8a5200; } .banner.info { background:#eef4fd; color:#1f4e9b; }
+  .banner button { border:none; background:none; color:inherit; text-decoration:underline; font:inherit; padding:0; cursor:pointer; }
+  .foot { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--line); padding:8px 12px 12px; z-index:6; }
+  .foot .in { max-width:620px; margin:0 auto; }
+  .send { width:100%; height:48px; border:none; border-radius:12px; background:var(--accent); color:#fff; font:inherit; font-size:16px; font-weight:700; cursor:pointer; }
+  .send:disabled { background:#c9c9ce; cursor:default; }
+  .sum { font-size:13px; color:#55555a; text-align:center; margin-bottom:6px; }
+</style>
+</head>
+<body>
+<div class="top"><h1>📝 សង្ខេបរបាយការណ៍ប្រជុំបិទបញ្ជី</h1><div class="en">Meeting minutes – monthly / yearly close</div>
+  <div class="win">
+    <button type="button" id="wMin" title="បង្រួម"><svg viewBox="0 0 12 12"><path d="M0 6h12"/></svg></button>
+    <button type="button" id="wMax" title="ពង្រីក"><svg viewBox="0 0 12 12"><rect x=".5" y=".5" width="11" height="11"/></svg></button>
+    <button type="button" id="wClose" class="x" title="បិទ"><svg viewBox="0 0 12 12"><path d="M.5.5l11 11M11.5.5l-11 11"/></svg></button>
+  </div>
+</div>
+<div class="wrap">
+  <div id="banners"></div>
+  <div class="box">
+    <h2>📋 ព័ត៌មានប្រជុំ / Meeting</h2>
+    <label>ចំណងជើង / Title</label><input id="title">
+    <label>រវាង / Between</label><input id="between" placeholder="នាយកដ្ឋានគណនេយ្យ និងហិរញ្ញវត្ថុ និង …">
+    <div class="row2">
+      <div><label>កាលបរិច្ឆេទប្រជុំ / Date</label><input id="date" type="date"></div>
+      <div><label>ខែបិទបញ្ជី / Close month</label><input id="month" type="month"></div>
+    </div>
+    <label>ទីតាំង / Place</label><input id="place">
+    <label>ប្រធានបទ / Topic</label><input id="topic">
+  </div>
+
+  <div class="box">
+    <h2>I- បញ្ហាប្រឈម / Challenges</h2>
+    <div class="note">ផ្នែកការងារ → ក្រុមហ៊ុន (បើមាន) → បញ្ហា និងសំណើ។ <b>មួយបន្ទាត់ = មួយចំណុច</b> · One line = one point.
+      Bot បានដាក់បញ្ហាពីរបាយការណ៍បុគ្គលិកជាមុនសិន ដើម្បីកែបន្ត។</div>
+    <div id="areas"></div>
+    <button class="add" id="addArea">＋ បន្ថែមផ្នែកការងារ / Add work area</button>
+  </div>
+
+  <div class="box">
+    <h2>II- ដំណោះស្រាយរួម / Overall solutions</h2>
+    <div class="note">តាមផ្នែក (ក- ខ- គ-…) · មួយបន្ទាត់ = មួយចំណុច</div>
+    <div id="sols"></div>
+    <button class="add" id="addSol">＋ បន្ថែមផ្នែក / Add department</button>
+  </div>
+
+  <div class="box" id="followBox">
+    <h2>III- តាមដានសំណើពីប្រជុំមុន / Follow-up</h2>
+    <div class="note">សំណើដែលមិនទាន់ដោះស្រាយពីប្រជុំមុនៗ · ចុច ✔ បើបានដោះស្រាយហើយ</div>
+    <div id="follow"></div>
+  </div>
+
+  <div class="box">
+    <h2>✍️ ចុងរបាយការណ៍ / Signature</h2>
+    <div class="row2">
+      <div><label>ទីកន្លែង / City</label><input id="city"></div>
+      <div><label>ថ្ងៃចុះហត្ថលេខា / Date</label><input id="signed" type="date"></div>
+    </div>
+    <label>រៀបចំដោយ / Prepared by</label><input id="prepared">
+  </div>
+</div>
+<div class="foot"><div class="in"><div class="sum" id="sum"></div><button class="send" id="send">📤 បង្កើត Word + PDF / Make the minutes</button></div></div>
+
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+const IN_TG = !!(tg && (tg.initData || (tg.platform && tg.platform !== "unknown")));
+if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const KN = s => String(s).replace(/[0-9]/g, d => "០១២៣៤៥៦៧៨៩"[d]);
+const LETTERS = "កខគឃងចឆជឈញដឋឌឍណតថទធន";
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+                set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+                del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+let D = { m: today().slice(0, 7), a: [], f: [], by: "", k: [] }, S = null;
+const PEND = "hq_mt_pend";
+function ask(msg) {           // Telegram's own yes/no box when it has one
+  if (tg && tg.showConfirm && tg.isVersionAtLeast && tg.isVersionAtLeast("6.2") && IN_TG) return new Promise(r => tg.showConfirm(msg, r));
+  try { return Promise.resolve(confirm(msg)); } catch (e) { return Promise.resolve(true); }
+}
+
+async function unpack(s) {
+  s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "=";
+  const bytes = Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  return JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text());
+}
+async function pack(obj) {
+  const st = new Blob([new TextEncoder().encode(JSON.stringify(obj))]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+  const a = new Uint8Array(await new Response(st).arrayBuffer()); let s = "";
+  for (let i = 0; i < a.length; i += 8192) s += String.fromCharCode.apply(null, a.subarray(i, i + 8192));
+  return btoa(s);
+}
+const draftKey = () => `hq_mt_draft_${D.m}`;
+function fresh() {
+  return { m: D.m, title: "សង្ខេបរបាយការណ៍ប្រជុំ", between: "នាយកដ្ឋានគណនេយ្យ និងហិរញ្ញវត្ថុ និង ", date: today(),
+           place: "សាលប្រជុំការិយាល័យកណ្តាល", topic: "ការបិទបញ្ជីប្រចាំខែ",
+           areas: (D.a || []).map(a => ({ name: a.name, groups: a.groups.map(g => ({ company: g.company, problems: g.problems.join("\n"), proposals: g.proposals.join("\n") })) })),
+           sols: [{ dept: "គណនេយ្យផ្នែកពន្ធ", items: "" }, { dept: "គណនេយ្យចុះបញ្ជីផ្ទៃក្នុង", items: "" }, { dept: "ផ្នែកលទ្ធកម្ម និងបេឡា", items: "" }],
+           follow: (D.f || []).map(f => ({ ...f, done: false })), city: "ភ្នំពេញ", signed: today(), prepared: D.by || "" };
+}
+function save() { S.dirty = true; store.set(draftKey(), S); sum(); }
+function grow(el) { el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight + 3, 320) + "px"; }
+function ta(value, ph, on) {
+  const t = document.createElement("textarea"); t.value = value || ""; t.placeholder = ph;
+  t.oninput = () => { on(t.value); grow(t); save(); }; setTimeout(() => grow(t), 0); return t;
+}
+function inp(value, ph, on, list) {
+  const i = document.createElement("input"); i.value = value || ""; i.placeholder = ph; if (list) i.setAttribute("list", list);
+  i.oninput = () => { on(i.value); save(); }; return i;
+}
+function lbl(t) { const l = document.createElement("label"); l.textContent = t; return l; }
+function delBtn(fn) { const b = document.createElement("button"); b.className = "del"; b.textContent = "✕"; b.onclick = fn; return b; }
+
+function renderAreas() {
+  const box = $("areas"); box.innerHTML = "";
+  S.areas.forEach((a, i) => {
+    const c = document.createElement("div"); c.className = "card area";
+    const hd = document.createElement("div"); hd.className = "hd"; hd.innerHTML = `<b>1-${i + 1}-</b>`;
+    hd.appendChild(delBtn(async () => { if (await ask("លុបផ្នែកនេះ? / Delete this area?")) { S.areas.splice(i, 1); save(); renderAreas(); } }));
+    c.appendChild(hd);
+    c.appendChild(lbl("ផ្នែកការងារ / Work area")); c.appendChild(inp(a.name, "ឧ. ការងារផ្នែកប្រកាសពន្ធ", v => a.name = v));
+    a.groups.forEach((g, j) => {
+      const gd = document.createElement("div"); gd.className = "group";
+      const gh = document.createElement("div"); gh.className = "hd"; gh.innerHTML = `<span class="note">◆ ក្រុម ${KN(j + 1)}</span>`;
+      gh.appendChild(delBtn(() => { a.groups.splice(j, 1); save(); renderAreas(); })); gd.appendChild(gh);
+      gd.appendChild(lbl("ក្រុមហ៊ុន (បើមាន) / Company (optional)")); gd.appendChild(inp(g.company, "ទុកទទេបាន · e.g. KPC", v => g.company = v, "companies"));
+      gd.appendChild(lbl("• បញ្ហា / Problems (មួយបន្ទាត់ មួយចំណុច)")); gd.appendChild(ta(g.problems, "បញ្ហាទី១\nបញ្ហាទី២", v => g.problems = v));
+      gd.appendChild(lbl("➢ សំណើ / Proposals (Bot តាមដានសំណើនីមួយៗ)")); gd.appendChild(ta(g.proposals, "សំណើទី១\nសំណើទី២", v => g.proposals = v));
+      c.appendChild(gd);
+    });
+    const ag = document.createElement("button"); ag.className = "add small"; ag.textContent = "＋ ក្រុមហ៊ុន/ក្រុម / Add group";
+    ag.onclick = () => { a.groups.push({ company: "", problems: "", proposals: "" }); save(); renderAreas(); };
+    c.appendChild(ag); box.appendChild(c);
+  });
+}
+function renderSols() {
+  const box = $("sols"); box.innerHTML = "";
+  S.sols.forEach((s, i) => {
+    const c = document.createElement("div"); c.className = "card";
+    const hd = document.createElement("div"); hd.className = "hd"; hd.innerHTML = `<b>${LETTERS[i] || ""}-</b>`;
+    hd.appendChild(delBtn(() => { S.sols.splice(i, 1); save(); renderSols(); })); c.appendChild(hd);
+    c.appendChild(lbl("ផ្នែក / Department")); c.appendChild(inp(s.dept, "ឧ. គណនេយ្យផ្នែកពន្ធ", v => s.dept = v));
+    c.appendChild(lbl("ដំណោះស្រាយ (មួយបន្ទាត់ មួយចំណុច) / Solutions")); c.appendChild(ta(s.items, "ដំណោះស្រាយទី១\nដំណោះស្រាយទី២", v => s.items = v));
+    box.appendChild(c);
+  });
+}
+function renderFollow() {
+  const box = $("follow"); box.innerHTML = "";
+  $("followBox").hidden = !S.follow.length;
+  S.follow.forEach(f => {
+    const r = document.createElement("div"); r.className = "follow";
+    r.innerHTML = `<div class="t">${esc(f.t)}<small>ពីប្រជុំថ្ងៃ ${esc(f.from)}</small></div>`;
+    const b = document.createElement("button");
+    const draw = () => { b.className = f.done ? "done" : "open"; b.textContent = f.done ? "✔ បានដោះស្រាយ" : "⏳ កំពុងអនុវត្ត"; };
+    b.onclick = () => { f.done = !f.done; draw(); save(); }; draw();
+    r.appendChild(b); box.appendChild(r);
+  });
+}
+function renderAll() {
+  for (const k of ["title", "between", "date", "place", "topic", "city", "signed", "prepared"]) $(k).value = S[k] || "";
+  $("month").value = S.m;
+  renderAreas(); renderSols(); renderFollow(); sum();
+}
+for (const k of ["title", "between", "date", "place", "topic", "city", "signed", "prepared"]) $(k).oninput = () => { S[k] = $(k).value; save(); };
+$("month").onchange = () => { S.m = $("month").value || S.m; save(); };
+$("addArea").onclick = () => { S.areas.push({ name: "", groups: [{ company: "", problems: "", proposals: "" }] }); save(); renderAreas(); };
+$("addSol").onclick = () => { S.sols.push({ dept: "", items: "" }); save(); renderSols(); };
+const lines = v => String(v || "").split("\n").map(x => x.trim()).filter(Boolean);
+function sum() {
+  const p = S.areas.reduce((n, a) => n + a.groups.reduce((k, g) => k + lines(g.problems).length, 0), 0);
+  const q = S.areas.reduce((n, a) => n + a.groups.reduce((k, g) => k + lines(g.proposals).length, 0), 0);
+  const s = S.sols.reduce((n, x) => n + lines(x.items).length, 0);
+  $("sum").textContent = `បញ្ហា ${KN(p)} · សំណើ ${KN(q)} · ដំណោះស្រាយ ${KN(s)} · តាមដាន ${KN(S.follow.length)}`;
+  const pend = store.get(PEND);
+  $("send").textContent = pend ? `📤 បញ្ជូនផ្នែក ${KN(pend.next)}/${KN(pend.parts.length)} / Send part ${pend.next}` : "📤 បង្កើត Word + PDF / Make the minutes";
+  $("send").disabled = !IN_TG;
+}
+function banners() {
+  const box = $("banners"); box.innerHTML = "";
+  const pend = store.get(PEND);
+  if (pend) box.innerHTML += `<div class="banner warn">⚠️ កំណត់ហេតុវែង៖ បានបញ្ជូនផ្នែក ${KN(pend.next - 1)}/${KN(pend.parts.length)} ហើយ។ ចុចប៊ូតុងខាងក្រោម ដើម្បីបញ្ជូនផ្នែកបន្ទាប់។<br>Long minutes: tap the button below to send the next part.</div>`;
+  if (S.dirty) {
+    const d = document.createElement("div"); d.className = "banner info";
+    d.innerHTML = "✏️ កំពុងបង្ហាញសេចក្ដីព្រាងរបស់អ្នក / Showing your draft. ";
+    const b = document.createElement("button"); b.textContent = "↩️ ចាប់ផ្ដើមថ្មីពីរបាយការណ៍ / Start again from the reports";
+    b.onclick = async () => { if (!(await ask("លុបសេចក្ដីព្រាង? / Discard the draft?"))) return; store.del(draftKey()); S = fresh(); renderAll(); banners(); };
+    d.appendChild(b); box.appendChild(d);
+  }
+  if (!IN_TG) box.innerHTML += `<div class="banner warn">ℹ️ សូមបើកពីប៊ូតុង 📝 ក្នុង Telegram bot / Open this page from the 📝 button in the bot.</div>`;
+}
+$("send").onclick = async () => {
+  let pend = store.get(PEND);
+  if (!pend) {
+    const body = { m: S.m, title: S.title, between: S.between, date: S.date, place: S.place, topic: S.topic,
+      areas: S.areas.map(a => ({ name: a.name, groups: a.groups.map(g => ({ company: g.company, problems: lines(g.problems), proposals: lines(g.proposals) })) })),
+      solutions: S.sols.map(s => ({ dept: s.dept, items: lines(s.items) })),
+      follow: S.follow.map(f => ({ id: f.id, t: f.t, from: f.from, done: !!f.done })), city: S.city, signed: S.signed, prepared: S.prepared };
+    const b = await pack(body), sid = Math.random().toString(36).slice(2, 10), parts = [];
+    for (let i = 0; i < b.length; i += 3800) parts.push(b.slice(i, i + 3800));
+    pend = { sid, parts, next: 1 };
+  }
+  const i = pend.next, n = pend.parts.length;
+  if (i < n) store.set(PEND, { ...pend, next: i + 1 }); else { store.del(PEND); S.dirty = false; store.set(draftKey(), S); }
+  try { tg.HapticFeedback && tg.HapticFeedback.notificationOccurred("success"); } catch (e) {}
+  tg.sendData(`MT1:${pend.sid}:${i}:${n}:${pend.parts[i - 1]}`);
+};
+
+// window buttons
+const ICON_MAX = '<svg viewBox="0 0 12 12"><rect x=".5" y=".5" width="11" height="11"/></svg>';
+const ICON_RESTORE = '<svg viewBox="0 0 12 12"><rect x=".5" y="2.5" width="9" height="9"/><path d="M2.5 2.5V.5h9v9h-2"/></svg>';
+const tgFull = () => !!(tg && typeof tg.requestFullscreen === "function" && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0") && IN_TG);
+const isBig = () => !!((tgFull() && tg.isFullscreen) || document.fullscreenElement);
+function winIcons() { const big = isBig(); $("wMax").innerHTML = big ? ICON_RESTORE : ICON_MAX; $("wMin").disabled = !big; }
+$("wMax").onclick = () => {
+  if (isBig()) { if (tgFull() && tg.isFullscreen) tg.exitFullscreen(); else if (document.exitFullscreen) document.exitFullscreen(); }
+  else if (tgFull()) { try { tg.requestFullscreen(); } catch (e) {} } else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+  setTimeout(winIcons, 400);
+};
+$("wMin").onclick = () => { if (tgFull() && tg.isFullscreen) tg.exitFullscreen(); else if (document.fullscreenElement) document.exitFullscreen(); setTimeout(winIcons, 400); };
+$("wClose").onclick = () => { if (IN_TG && tg.close) tg.close(); else window.close(); };
+if (tgFull()) { try { tg.onEvent("fullscreenChanged", winIcons); } catch (e) {} }
+document.addEventListener("fullscreenchange", winIcons);
+winIcons();
+
+(async function start() {
+  const d = new URLSearchParams(location.search).get("d");
+  if (d && window.DecompressionStream) { try { D = Object.assign(D, await unpack(d)); } catch (e) {} }
+  $("companies") || document.body.insertAdjacentHTML("beforeend", `<datalist id="companies">${(D.k || []).map(c => `<option value="${esc(c)}">`).join("")}</datalist>`);
+  const draft = store.get(draftKey());
+  S = draft && draft.dirty ? draft : fresh();
+  if (draft && draft.dirty) {               // open proposals may have changed since the draft
+    const have = new Set(S.follow.map(f => f.id));
+    for (const f of D.f || []) if (!have.has(f.id)) S.follow.push({ ...f, done: false });
+  }
+  renderAll(); banners();
+})();
+</script>
+</body>
+</html>
