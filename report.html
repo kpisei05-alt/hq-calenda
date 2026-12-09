@@ -11,7 +11,19 @@
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body { margin:0; font-size:15px; background:var(--bg); color:var(--text);
          font-family:-apple-system,"Segoe UI",Roboto,"Khmer OS Battambang","Khmer OS Siemreap","Khmer UI","Leelawadee UI","Khmer OS System",sans-serif; }
-  .top { position:sticky; top:0; z-index:5; background:var(--accent); color:#fff; padding:12px 16px 10px; }
+  .top { position:sticky; top:0; z-index:5; background:var(--accent); color:#fff;
+         padding:calc(12px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)) 132px 10px 16px; }
+  /* window buttons: — shrink · □ enlarge (full screen) · ✕ close */
+  .win { position:absolute; right:6px; top:calc(8px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
+         display:flex; gap:2px; }
+  .win button { width:40px; height:34px; border:none; border-radius:8px; background:transparent; color:#fff; cursor:pointer;
+                display:flex; align-items:center; justify-content:center; }
+  .win button:hover { background:rgba(255,255,255,.16); }
+  .win button.x:hover { background:#e81123; }
+  .win button:disabled { opacity:.35; cursor:default; background:transparent; }
+  .win svg { width:12px; height:12px; stroke:currentColor; stroke-width:1.3; fill:none; shape-rendering:crispEdges; }
+  .toast { position:fixed; left:50%; bottom:110px; transform:translateX(-50%); background:rgba(30,30,32,.92); color:#fff;
+           padding:9px 14px; border-radius:10px; font-size:13px; z-index:20; max-width:90%; text-align:center; line-height:1.5; }
   .top h1 { margin:0; font-size:16px; font-weight:700; line-height:1.5; }
   .top .en { font-size:12px; opacity:.85; }
   .wrap { max-width:560px; margin:0 auto; padding:12px 12px 120px; }
@@ -25,6 +37,10 @@
   textarea { resize:vertical; min-height:44px; line-height:1.55; }
   textarea.custom { margin-top:6px; }
   .chip.more { border-style:dashed; color:var(--muted); }
+  .chip.plus { border-style:dashed; border-color:var(--accent); color:var(--accent); font-weight:600; }
+  .addco { display:flex; gap:6px; margin-top:8px; } .addco[hidden] { display:none; }
+  .addco input { flex:1; } .addco button { border:none; border-radius:10px; padding:0 12px; font:inherit; font-size:14px; font-weight:600;
+         background:var(--accent); color:#fff; cursor:pointer; } .addco button.no { background:#ececf0; color:#55555a; }
   .mini { display:flex; gap:8px; align-items:flex-start; }
   .mini .body { flex:1; min-width:0; cursor:pointer; }
   .mini .tt { font-weight:600; line-height:1.55; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
@@ -37,6 +53,28 @@
   .close { border:none; background:none; color:var(--accent); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
   select.task { white-space:normal; }
   .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  /* month calendar */
+  .mfield { display:flex; align-items:center; gap:10px; width:100%; min-height:48px; padding:8px 14px; border:1.5px solid var(--accent);
+            border-radius:10px; background:#fff; font:inherit; font-size:15px; color:var(--text); cursor:pointer; text-align:left; }
+  .mfield .mtext { flex:1; line-height:1.5; } .mfield .mtext small { color:var(--muted); font-size:12.5px; }
+  .mfield .chev { color:var(--muted); font-size:12px; }
+  .mcal { margin-top:8px; border:1px solid var(--line); border-radius:14px; padding:12px; background:#fff; box-shadow:0 6px 24px rgba(0,0,0,.08); }
+  .mcal[hidden] { display:none; }
+  .mhead { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .mnav { width:38px; height:38px; border:none; border-radius:50%; background:none; font-size:24px; line-height:1; cursor:pointer; color:var(--text); }
+  .mnav:disabled { color:#d0d0d4; cursor:default; }
+  .mtitle { border:none; background:none; font:inherit; font-size:16px; font-weight:700; color:var(--accent); cursor:pointer; padding:6px 12px; border-radius:10px; }
+  .mtitle:hover { background:var(--soft); }
+  .mgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .mgrid button { border:1.5px solid var(--line); background:#fff; border-radius:12px; padding:9px 4px; font:inherit; font-size:14px;
+                  color:var(--text); cursor:pointer; line-height:1.35; }
+  .mgrid button small { display:block; font-size:11.5px; color:var(--muted); }
+  .mgrid button.now { border-color:var(--accent); color:var(--accent); font-weight:600; }
+  .mgrid button.sel { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700; }
+  .mgrid button.sel small { color:#f3d9db; }
+  .mgrid button:disabled { color:#cfcfd4; border-color:#f0f0f2; cursor:default; } .mgrid button:disabled small { color:#dcdce0; }
+  .mquick { display:flex; gap:8px; margin-top:10px; }
+  .mquick button { flex:1; border:none; background:var(--soft); color:var(--accent); border-radius:10px; padding:8px; font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
   .chips { display:flex; flex-wrap:wrap; gap:6px; }
   .chip { border:1.5px solid var(--line); background:#fff; border-radius:18px; padding:5px 11px; font-size:13.5px;
           cursor:pointer; color:var(--text); font-family:inherit; }
@@ -70,15 +108,30 @@
 </style>
 </head>
 <body>
-<div class="top"><h1>🗓 របាយការណ៍លទ្ធផលការបិទបញ្ជីប្រចាំខែ</h1><div class="en">Monthly Close Report</div></div>
+<div class="top"><h1>🗓 របាយការណ៍លទ្ធផលការបិទបញ្ជីប្រចាំខែ</h1><div class="en">Monthly Close Report</div>
+  <div class="win">
+    <button type="button" id="wMin" title="បង្រួម / Make smaller" aria-label="Make smaller"><svg viewBox="0 0 12 12"><path d="M0 6h12"/></svg></button>
+    <button type="button" id="wMax" title="ពង្រីក / Full screen" aria-label="Full screen"><svg viewBox="0 0 12 12"><rect x=".5" y=".5" width="11" height="11"/></svg></button>
+    <button type="button" id="wClose" class="x" title="បិទ / Close" aria-label="Close"><svg viewBox="0 0 12 12"><path d="M.5.5l11 11M11.5.5l-11 11"/></svg></button>
+  </div>
+</div>
 <div class="wrap">
   <div id="banners"></div>
 
   <div class="box">
     <h2>📅 ខែរបាយការណ៍ / Report month</h2>
-    <div class="row2">
-      <select id="mon"></select>
-      <select id="yr"></select>
+    <button type="button" class="mfield" id="mfield"><span>📅</span><span class="mtext" id="mtext"></span><span class="chev">▾</span></button>
+    <div class="mcal" id="mcal" hidden>
+      <div class="mhead">
+        <button type="button" class="mnav" id="mPrev" aria-label="Previous">‹</button>
+        <button type="button" class="mtitle" id="mTitle"></button>
+        <button type="button" class="mnav" id="mNext" aria-label="Next">›</button>
+      </div>
+      <div class="mgrid" id="mGrid"></div>
+      <div class="mquick">
+        <button type="button" id="mLast">ខែមុន / Last month</button>
+        <button type="button" id="mThis">ខែនេះ / This month</button>
+      </div>
     </div>
   </div>
 
@@ -92,6 +145,10 @@
     <input id="dept">
     <label>ក្រុមហ៊ុន / Company <span class="note">(ជ្រើសបានច្រើន · choose one or more)</span></label>
     <div class="chips" id="company"></div>
+    <div class="addco" id="addco" hidden>
+      <input id="addcoIn" maxlength="60" placeholder="ឈ្មោះក្រុមហ៊ុន / Company name">
+      <button type="button" id="addcoOk">✔ បន្ថែម</button><button type="button" id="addcoNo" class="no">✕</button>
+    </div>
     <div class="err" id="errInfo"></div>
   </div>
 
@@ -123,7 +180,10 @@ const tg = window.Telegram && window.Telegram.WebApp;
 // Opened from a keyboard button (✍️) Telegram gives no initData – only sendData – so check the platform instead
 const IN_TG = !!(tg && (tg.initData || (tg.platform && tg.platform !== "unknown")));
 if (tg) { tg.ready(); tg.expand(); }
-const COMPANIES = ["MRG", "HQ", "KPC", "KPU", "MRP", "KST-MRSC", "M'sPig", "OSJA", "YAMAMOTO"];
+const DEFAULT_COMPANIES = ["MRG", "HQ", "KPC", "KPU", "MRP", "KST-MRSC", "M'sPig", "OSJA", "YAMAMOTO"];
+let COMPANIES = DEFAULT_COMPANIES;   // the bot sends the current list (🏢 Companies); + companies typed on this device
+let EXTRA = [];
+const allComps = () => [...COMPANIES, ...EXTRA.filter(x => !COMPANIES.includes(x))];
 const arr = v => (Array.isArray(v) ? v : String(v || "").split(",")).map(x => String(x).trim()).filter((x, i, a) => x && a.indexOf(x) === i);
 const KH_MONTHS = ["មករា","កុម្ភៈ","មីនា","មេសា","ឧសភា","មិថុនា","កក្កដា","សីហា","កញ្ញា","តុលា","វិច្ឆិកា","ធ្នូ"];
 const DEPT_DEFAULT = "គណនេយ្យ និងហិរញ្ញវត្ថុ";
@@ -234,7 +294,8 @@ function fromServer(r, m) {
            probs: (r.probs && r.probs.length ? r.probs : [blankProb()]).map(p => ({ p: p.p || "", c: p.c || "", s: p.s || "" })),
            dirty: false };
 }
-function lastMonth() { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); return d.toISOString().slice(0, 7); }
+function lastMonth() { const d = new Date(); const y = d.getMonth() ? d.getFullYear() : d.getFullYear() - 1;
+  return `${y}-${String(d.getMonth() || 12).padStart(2, "0")}`; }      // local date (not UTC)
 
 async function loadMonth(m) {
   const draft = store.get(draftKey(m));
@@ -278,9 +339,9 @@ function renderBanners() {
   }
 }
 function renderAll() {
-  $("mon").value = String(+S.m.slice(5)); $("yr").value = S.m.slice(0, 4);
+  showMonth();
   $("name").value = S.name; $("pos").value = S.pos; $("dept").value = S.dept;
-  renderChips($("company"), COMPANIES, S.company, v => {
+  renderChips($("company"), allComps(), S.company, v => {
     S.company = v;
     for (const t of S.tasks) if (!t.t.trim() && v.length === 1) t.c = [...v];   // empty rows follow my company
     save(); renderAll();
@@ -293,12 +354,28 @@ function renderChips(box, options, value, onChange, more) {     // tap to add / 
   for (const c of [...options, ...on.filter(x => !options.includes(x))]) {
     const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (on.includes(c) ? " on" : ""); b.textContent = c;
     b.onclick = () => {
-      onChange(on.includes(c) ? on.filter(x => x !== c) : COMPANIES.filter(x => x === c || on.includes(x)).concat(on.filter(x => !COMPANIES.includes(x))));
+      const all = allComps();
+      onChange(on.includes(c) ? on.filter(x => x !== c) : all.filter(x => x === c || on.includes(x)).concat(on.filter(x => !all.includes(x))));
       if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
     };
     box.appendChild(b);
   }
   if (more) { const b = document.createElement("button"); b.type = "button"; b.className = "chip more"; b.textContent = "⋯ ក្រុមហ៊ុនផ្សេង / More"; b.onclick = more; box.appendChild(b); }
+  if (box.id === "company") {           // ➕ a company that is not in the list yet
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip plus"; b.textContent = "➕ បន្ថែមក្រុមហ៊ុន / Add";
+    b.onclick = () => { $("addco").hidden = false; $("addcoIn").value = ""; $("addcoIn").focus(); };
+    box.appendChild(b);
+  }
+}
+function addCompany() {
+  const name = $("addcoIn").value.replace(/,/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
+  $("addco").hidden = true;
+  if (!name) return;
+  const known = allComps().find(x => x.toLowerCase() === name.toLowerCase());
+  const c = known || name;
+  if (!known) { EXTRA = [...EXTRA, c]; store.set(`hq_mr_comp_x_${uid}`, EXTRA); }
+  if (!arr(S.company).includes(c)) S.company = [...arr(S.company), c];
+  save(); renderAll();
 }
 function field(label, value, onInput, multi, req) {
   const wrap = document.createElement("div");
@@ -383,8 +460,8 @@ function openCard(t, i) {
   let all = false;
   const draw = () => {
     const mine = arr(S.company);
-    const showAll = all || !mine.length || mine.length === COMPANIES.length;
-    renderChips(chips, showAll ? COMPANIES : mine, t.c, v => { openTasks.add(t); t.c = v; save(); draw(); mark(card, t); },
+    const showAll = all || !mine.length || mine.length === allComps().length;
+    renderChips(chips, showAll ? allComps() : mine, t.c, v => { openTasks.add(t); t.c = v; save(); draw(); mark(card, t); },
                 showAll ? null : () => { all = true; draw(); });
   };
   draw();
@@ -429,20 +506,65 @@ function infoProblem() {
 }
 function checkInfo() { $("errInfo").textContent = showErrors ? infoProblem() : ""; }
 
-// ---------- month pickers ----------
+// ---------- month calendar: any year, 12 months at a glance (tap the year for a year grid) ----------
+const EN_MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const NOW = new Date(), NOW_Y = NOW.getFullYear(), NOW_M = NOW.getMonth() + 1, MIN_Y = 2015;
+let calYear = NOW_Y, calView = "months";
+function showMonth() {
+  const y = +S.m.slice(0, 4), mo = +S.m.slice(5);
+  $("mtext").innerHTML = `ខែ${KH_MONTHS[mo - 1]} ឆ្នាំ${KN(y)} <small>· ${EN_MON[mo - 1]} ${y}</small>`;
+}
+function drawCal() {
+  const grid = $("mGrid"); grid.innerHTML = "";
+  const selY = +S.m.slice(0, 4), selM = +S.m.slice(5);
+  if (calView === "months") {
+    $("mTitle").textContent = `ឆ្នាំ${KN(calYear)} ▾`;
+    $("mPrev").disabled = calYear <= MIN_Y; $("mNext").disabled = calYear >= NOW_Y;
+    KH_MONTHS.forEach((n, i) => {
+      const b = document.createElement("button"); b.type = "button";
+      b.innerHTML = `${n}<small>${EN_MON[i]} · ${KN(String(i + 1).padStart(2, "0"))}</small>`;
+      if (calYear === selY && i + 1 === selM) b.className = "sel";
+      else if (calYear === NOW_Y && i + 1 === NOW_M) b.className = "now";
+      b.disabled = calYear === NOW_Y && i + 1 > NOW_M;              // no report for a month still to come
+      b.onclick = () => pickMonth(`${calYear}-${String(i + 1).padStart(2, "0")}`);
+      grid.appendChild(b);
+    });
+  } else {                                                          // year grid: 12 years per page
+    const first = calYear - (calYear - MIN_Y) % 12;
+    $("mTitle").textContent = `${KN(first)} – ${KN(first + 11)}`;
+    $("mPrev").disabled = first <= MIN_Y; $("mNext").disabled = first + 11 >= NOW_Y;
+    for (let y = first; y < first + 12; y++) {
+      const b = document.createElement("button"); b.type = "button"; b.innerHTML = `${KN(y)}<small>${y}</small>`;
+      b.className = y === selY ? "sel" : (y === NOW_Y ? "now" : "");
+      b.disabled = y > NOW_Y;
+      b.onclick = () => { calYear = y; calView = "months"; drawCal(); };
+      grid.appendChild(b);
+    }
+  }
+}
+function openCal(open) {
+  $("mcal").hidden = !open;
+  if (open) { calYear = +S.m.slice(0, 4); calView = "months"; drawCal(); }
+}
+function pickMonth(m) {
+  openCal(false);
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+  if (m === S.m) return;
+  showErrors = false; loadMonth(m);
+}
 function setupMonth() {
-  $("mon").innerHTML = KH_MONTHS.map((n, i) => `<option value="${i + 1}">ខែ${n} (${String(i + 1).padStart(2, "0")})</option>`).join("");
-  const y = new Date().getFullYear();
-  $("yr").innerHTML = [y - 1, y, y + 1].map(v => `<option value="${v}">ឆ្នាំ${KN(v)}</option>`).join("");
-  const change = () => {
-    const m = `${$("yr").value}-${String($("mon").value).padStart(2, "0")}`;
-    if (m === S.m) return;
-    showErrors = false; loadMonth(m);
-  };
-  $("mon").onchange = change; $("yr").onchange = change;
+  $("mfield").onclick = () => openCal($("mcal").hidden);
+  $("mTitle").onclick = () => { calView = calView === "months" ? "years" : "months"; drawCal(); };
+  $("mPrev").onclick = () => { calYear -= calView === "months" ? 1 : 12; calYear = Math.max(calYear, MIN_Y); drawCal(); };
+  $("mNext").onclick = () => { calYear = Math.min(calYear + (calView === "months" ? 1 : 12), NOW_Y); drawCal(); };
+  $("mLast").onclick = () => pickMonth(lastMonth());
+  $("mThis").onclick = () => pickMonth(`${NOW_Y}-${String(NOW_M).padStart(2, "0")}`);
 }
 for (const [id, key] of [["name", "name"], ["pos", "pos"], ["dept", "dept"]])
   $(id).oninput = () => { S[key] = $(id).value; save(); checkInfo(); };
+$("addcoOk").onclick = addCompany;
+$("addcoNo").onclick = () => { $("addco").hidden = true; };
+$("addcoIn").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); addCompany(); } };
 $("addTask").onclick = () => { const t = newTask(); S.tasks.push(t); openTasks.add(t); save(); renderTasks();
   const cards = $("tasks").children; cards[cards.length - 1].scrollIntoView({ behavior: "smooth", block: "center" });
   setTimeout(() => { const sel = cards[cards.length - 1].querySelector("select"); if (sel) sel.focus(); }, 350); };
@@ -501,10 +623,57 @@ $("send").onclick = async () => {
   tg.sendData(res.s);                    // the bot receives it; Telegram closes this page
 };
 
+// ---------- window buttons: □ full screen (Telegram 8.0+, or the browser's own), — back to normal size, ✕ close ----------
+const ICON_MAX = '<svg viewBox="0 0 12 12"><rect x=".5" y=".5" width="11" height="11"/></svg>';
+const ICON_RESTORE = '<svg viewBox="0 0 12 12"><rect x=".5" y="2.5" width="9" height="9"/><path d="M2.5 2.5V.5h9v9h-2"/></svg>';
+const tgFull = () => !!(tg && typeof tg.requestFullscreen === "function" && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0") && IN_TG);
+const isBig = () => !!((tgFull() && tg.isFullscreen) || document.fullscreenElement || document.webkitFullscreenElement);
+function toast(msg) {
+  const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+function winIcons() {
+  const big = isBig();
+  $("wMax").innerHTML = big ? ICON_RESTORE : ICON_MAX;
+  $("wMax").title = big ? "បង្រួម / Normal size" : "ពង្រីក / Full screen";
+  $("wMin").disabled = !big;
+}
+function browserFull(on) {
+  const el = document.documentElement;
+  try {
+    if (on) { const r = (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+              if (r && r.catch) r.catch(() => toast("មិនអាចពង្រីកបានទេ / Full screen is not available here")); }
+    else (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  } catch (e) { if (on) toast("មិនអាចពង្រីកបានទេ / Full screen is not available here"); }
+}
+function enlarge() {
+  if (tg && tg.expand) { try { tg.expand(); } catch (e) {} }       // phone: full height first
+  if (tgFull()) { try { tg.requestFullscreen(); return; } catch (e) {} }
+  browserFull(true);
+}
+function shrink() {
+  if (tgFull() && tg.isFullscreen) { try { tg.exitFullscreen(); return; } catch (e) {} }
+  if (document.fullscreenElement || document.webkitFullscreenElement) browserFull(false);
+}
+$("wMax").onclick = () => { isBig() ? shrink() : enlarge(); setTimeout(winIcons, 400); };
+$("wMin").onclick = () => { shrink(); setTimeout(winIcons, 400); };
+$("wClose").onclick = async () => {
+  if (S && S.dirty && !(await ask("បិទដោយមិនទាន់បញ្ជូន? ការកែប្រែនៅរក្សាទុកក្នុងទូរស័ព្ទ/កុំព្យូទ័រនេះ។ / Close without submitting? Your changes stay saved on this device."))) return;
+  if (IN_TG && tg.close) tg.close(); else window.close();
+};
+if (tgFull()) {
+  try { tg.onEvent("fullscreenChanged", winIcons); } catch (e) {}
+  try { tg.onEvent("fullscreenFailed", () => browserFull(true)); } catch (e) {}
+}
+document.addEventListener("fullscreenchange", winIcons);
+document.addEventListener("webkitfullscreenchange", winIcons);
+winIcons();
+
 // ---------- start ----------
 (async function start() {
   setupMonth();
   TASKS = store.get("hq_mr_list") || DEFAULT_TASKS; MINE = store.get(`hq_mr_mine_${uid}`) || [];
+  COMPANIES = store.get("hq_mr_comp") || DEFAULT_COMPANIES; EXTRA = store.get(`hq_mr_comp_x_${uid}`) || [];
   let m = new URLSearchParams(location.search).get("m") || lastMonth();
   const hash = new URLSearchParams(location.search).get("d");
   if (hash && window.DecompressionStream) {
@@ -514,6 +683,7 @@ $("send").onclick = async () => {
       if (d.r) { server = d.r; serverMonth = d.m; }
       if (Array.isArray(d.l)) { TASKS = d.l; store.set("hq_mr_list", d.l); }
       if (Array.isArray(d.y)) { MINE = d.y; store.set(`hq_mr_mine_${uid}`, d.y); }
+      if (Array.isArray(d.k) && d.k.length) { COMPANIES = d.k; store.set("hq_mr_comp", d.k); }
     } catch (e) {}
   }
   loadMonth(m);
