@@ -120,7 +120,8 @@
 
 <script>
 const tg = window.Telegram && window.Telegram.WebApp;
-const IN_TG = !!(tg && tg.initData);
+// Opened from a keyboard button (✍️) Telegram gives no initData – only sendData – so check the platform instead
+const IN_TG = !!(tg && (tg.initData || (tg.platform && tg.platform !== "unknown")));
 if (tg) { tg.ready(); tg.expand(); }
 const COMPANIES = ["MRG", "HQ", "KPC", "KPU", "MRP", "KST-MRSC", "M'sPig", "OSJA", "YAMAMOTO"];
 const arr = v => (Array.isArray(v) ? v : String(v || "").split(",")).map(x => String(x).trim()).filter((x, i, a) => x && a.indexOf(x) === i);
@@ -140,7 +141,7 @@ const LIMIT = 4000;                     // Telegram sendData: at most 4096 bytes
 const KN = s => String(s).replace(/[0-9]/g, d => "០១២៣៤៥៦៧៨៩"[d]);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const uid = (IN_TG && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) || "guest";
+const uid = (IN_TG && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) || new URLSearchParams(location.search).get("u") || "guest";
 
 // ---------- storage (may not work everywhere: always wrapped) ----------
 const store = {
@@ -185,21 +186,22 @@ function csSave(m, str) {
   const jobs = [["n", String(parts.length)], ...parts.map((p, i) => [String(i), p])];
   return new Promise(done => {
     let left = jobs.length; const t = setTimeout(done, 2500);
-    for (const [k, v] of jobs) CS.setItem(csKey(m, k), v, () => { if (--left === 0) { clearTimeout(t); done(); } });
+    const one = () => { if (--left === 0) { clearTimeout(t); done(); } };
+    for (const [k, v] of jobs) { try { CS.setItem(csKey(m, k), v, one); } catch (e) { one(); } }   // never block Submit
   });
 }
 function csLoad(m) {
   if (!CS) return Promise.resolve(null);
   return new Promise(done => {
     const t = setTimeout(() => done(null), 2500);
-    CS.getItem(csKey(m, "n"), (err, n) => {
+    try { CS.getItem(csKey(m, "n"), (err, n) => {
       n = +n; if (err || !n) { clearTimeout(t); return done(null); }
       CS.getItems(Array.from({ length: n }, (_, i) => csKey(m, i)), async (err2, vals) => {
         clearTimeout(t);
         if (err2 || !vals) return done(null);
         try { done(await unpackMR(Array.from({ length: n }, (_, i) => vals[csKey(m, i)] || "").join(""))); } catch (e) { done(null); }
       });
-    });
+    }); } catch (e) { clearTimeout(t); done(null); }
   });
 }
 
