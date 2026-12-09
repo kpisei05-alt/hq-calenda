@@ -23,6 +23,19 @@
          border:1.5px solid var(--line); border-radius:10px; padding:9px 11px; outline:none; }
   input:focus, textarea:focus, select:focus { border-color:var(--accent); }
   textarea { resize:vertical; min-height:44px; line-height:1.55; }
+  textarea.custom { margin-top:6px; }
+  .chip.more { border-style:dashed; color:var(--muted); }
+  .mini { display:flex; gap:8px; align-items:flex-start; }
+  .mini .body { flex:1; min-width:0; cursor:pointer; }
+  .mini .tt { font-weight:600; line-height:1.55; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  .mini .meta { font-size:12.5px; color:#55555a; margin-top:3px; line-height:1.5; }
+  .badge { display:inline-block; border-radius:9px; padding:0 7px; font-size:12px; font-weight:700; }
+  .badge.done { background:var(--okbg); color:var(--ok); } .badge.todo { background:var(--nobg); color:var(--no); }
+  .badge.none { background:#efeff2; color:#6b6b70; }
+  .edit { border:1.5px solid var(--accent); color:var(--accent); background:#fff; border-radius:9px; padding:4px 10px;
+          font:inherit; font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap; }
+  .close { border:none; background:none; color:var(--accent); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+  select.task { white-space:normal; }
   .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .chips { display:flex; flex-wrap:wrap; gap:6px; }
   .chip { border:1.5px solid var(--line); background:#fff; border-radius:18px; padding:5px 11px; font-size:13.5px;
@@ -73,17 +86,20 @@
     <h2>👤 ព័ត៌មានបុគ្គលិក / Staff</h2>
     <label>ឈ្មោះ / Name <span class="req">*</span></label>
     <input id="name" autocomplete="name">
-    <label>តួនាទី / Position <span class="req">*</span></label>
+    <label>តួនាទី / Position</label>
     <input id="pos">
-    <label>ផ្នែក / Department <span class="req">*</span></label>
+    <label>ផ្នែក / Department</label>
     <input id="dept">
-    <label>ក្រុមហ៊ុន / Company <span class="req">*</span></label>
+    <label>ក្រុមហ៊ុន / Company <span class="note">(ជ្រើសបានច្រើន · choose one or more)</span></label>
     <div class="chips" id="company"></div>
     <div class="err" id="errInfo"></div>
   </div>
 
   <div class="box">
     <h2>១. សេចក្តីសង្ខេបលទ្ធផលការបិទបញ្ជីប្រចាំខែ</h2>
+    <div class="note" style="margin-bottom:8px">📋 ជ្រើសការងារពីបញ្ជី ឬជ្រើស ✏️ ផ្សេងៗ ដើម្បីវាយការងារផ្សេង។
+      បំពេញប៉ុណ្ណាក៏បញ្ជូនបាន ហើយអាចមកកែ ឬបន្ថែម រួចបញ្ជូនម្ដងទៀតពេលក្រោយ។<br>
+      Choose a task from the list, or ✏️ Other to type one. You can submit part of it now and edit later.</div>
     <div id="tasks"></div>
     <button class="add" id="addTask">＋ បន្ថែមការងារ / Add task</button>
   </div>
@@ -106,9 +122,20 @@
 const tg = window.Telegram && window.Telegram.WebApp;
 const IN_TG = !!(tg && tg.initData);
 if (tg) { tg.ready(); tg.expand(); }
-const COMPANIES = ["MRG", "HQ", "KPC", "KPU", "MRP", "KST-MRSC", "M'sPig"];
+const COMPANIES = ["MRG", "HQ", "KPC", "KPU", "MRP", "KST-MRSC", "M'sPig", "OSJA", "YAMAMOTO"];
+const arr = v => (Array.isArray(v) ? v : String(v || "").split(",")).map(x => String(x).trim()).filter((x, i, a) => x && a.indexOf(x) === i);
 const KH_MONTHS = ["មករា","កុម្ភៈ","មីនា","មេសា","ឧសភា","មិថុនា","កក្កដា","សីហា","កញ្ញា","តុលា","វិច្ឆិកា","ធ្នូ"];
 const DEPT_DEFAULT = "គណនេយ្យ និងហិរញ្ញវត្ថុ";
+const DEFAULT_TASKS = [   // same as DEFAULT_TASKS in work_report.py (the bot sends the current list)
+  "ផ្ទៀងផ្ទាត់សមតុល្យធនាគារ (Bank Reconciliation)", "ផ្ទៀងផ្ទាត់សាច់ប្រាក់ក្នុងដៃ (Cash Count)",
+  "កត់ត្រា និងផ្ទៀងផ្ទាត់គណនីត្រូវទទួល (Accounts Receivable)", "កត់ត្រា និងផ្ទៀងផ្ទាត់គណនីត្រូវទូទាត់ (Accounts Payable)",
+  "ផ្ទៀងផ្ទាត់ស្តុកទំនិញ (Inventory)", "កត់ត្រារំលស់ទ្រព្យសកម្មថេរ (Depreciation)",
+  "កត់ត្រាចំណាយបង្គរ និងចំណាយបង់មុន (Accruals & Prepayments)", "កត់ត្រាប្រាក់បៀវត្សរ៍ (Payroll)",
+  "ប្រកាសពន្ធប្រចាំខែ (Monthly Tax Return)", "ផ្ទៀងផ្ទាត់គណនីរវាងក្រុមហ៊ុន (Intercompany)",
+  "វាយតម្លៃឡើងវិញអត្រាប្តូរប្រាក់ (FX Revaluation)", "ពិនិត្យតារាងតុល្យភាពសាកល្បង (Trial Balance Review)",
+  "រៀបចំរបាយការណ៍ហិរញ្ញវត្ថុប្រចាំខែ (Monthly Financial Statements)"];
+const OTHER = "__other__";
+let TASKS = DEFAULT_TASKS, MINE = [];
 const LIMIT = 4000;                     // Telegram sendData: at most 4096 bytes
 const KN = s => String(s).replace(/[0-9]/g, d => "០១២៣៤៥៦៧៨៩"[d]);
 const $ = id => document.getElementById(id);
@@ -137,6 +164,11 @@ async function pack(obj) {
   }
   return "MR0:" + b64(new TextEncoder().encode(text));
 }
+async function unpackMR(str) {           // "MR1:…" / "MR0:…" as sent to the bot
+  const [tag, body] = [str.slice(0, 3), str.slice(4)];
+  if (tag === "MR1") return unpack(body);
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(body), c => c.charCodeAt(0))));
+}
 async function unpack(s) {
   s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "=";
   const bytes = Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -144,43 +176,86 @@ async function unpack(s) {
   return JSON.parse(await new Response(stream).text());
 }
 
+// ---------- Telegram cloud copy of what was sent (any device can open it again to edit) ----------
+const CS = (IN_TG && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast("6.9")) ? tg.CloudStorage : null;
+const csKey = (m, i) => `mr_${m}_${i}`;
+function csSave(m, str) {
+  if (!CS) return Promise.resolve();
+  const parts = []; for (let i = 0; i < str.length; i += 4000) parts.push(str.slice(i, i + 4000));
+  const jobs = [["n", String(parts.length)], ...parts.map((p, i) => [String(i), p])];
+  return new Promise(done => {
+    let left = jobs.length; const t = setTimeout(done, 2500);
+    for (const [k, v] of jobs) CS.setItem(csKey(m, k), v, () => { if (--left === 0) { clearTimeout(t); done(); } });
+  });
+}
+function csLoad(m) {
+  if (!CS) return Promise.resolve(null);
+  return new Promise(done => {
+    const t = setTimeout(() => done(null), 2500);
+    CS.getItem(csKey(m, "n"), (err, n) => {
+      n = +n; if (err || !n) { clearTimeout(t); return done(null); }
+      CS.getItems(Array.from({ length: n }, (_, i) => csKey(m, i)), async (err2, vals) => {
+        clearTimeout(t);
+        if (err2 || !vals) return done(null);
+        try { done(await unpackMR(Array.from({ length: n }, (_, i) => vals[csKey(m, i)] || "").join(""))); } catch (e) { done(null); }
+      });
+    });
+  });
+}
+
 // ---------- state ----------
-const blankTask = () => ({ t: "", c: "", s: "", n: "" });
 const blankProb = () => ({ p: "", c: "", s: "" });
 let S = null, profile = {}, server = null, serverMonth = null, showErrors = false;
 
+function newTask() {                 // one company of my own -> already picked
+  const mine = S ? arr(S.company) : [];
+  return { t: "", c: mine.length === 1 ? [...mine] : [], s: "", n: "" };
+}
 function fresh(m) {
-  return { m, name: profile.name || tgName(), pos: profile.pos || "", dept: profile.dept || DEPT_DEFAULT,
-           company: profile.company || "", tasks: [blankTask(), blankTask(), blankTask()], probs: [blankProb()], dirty: false };
+  const company = arr(profile.company);
+  return { m, name: profile.name || tgName(), pos: profile.pos || "", dept: profile.dept || DEPT_DEFAULT, company,
+           tasks: [0, 1, 2].map(() => ({ t: "", c: company.length === 1 ? [...company] : [], s: "", n: "" })),
+           probs: [blankProb()], dirty: false };
+}
+function tidy(st) {                  // older drafts kept one company as text
+  st.company = arr(st.company);
+  st.tasks = (st.tasks || []).map(t => ({ ...t, c: arr(t.c) }));
+  return st;
 }
 function tgName() {
   const u = IN_TG && tg.initDataUnsafe && tg.initDataUnsafe.user;
   return u ? [u.first_name, u.last_name].filter(Boolean).join(" ") : "";
 }
 function fromServer(r, m) {
-  return { m, name: r.name || "", pos: r.pos || "", dept: r.dept || DEPT_DEFAULT, company: r.company || "",
-           tasks: (r.tasks || []).map(t => ({ t: t.t || "", c: t.c || "", s: t.s || "", n: t.n || "" })),
+  return { m, name: r.name || "", pos: r.pos || "", dept: r.dept || DEPT_DEFAULT, company: arr(r.company),
+           tasks: (r.tasks || []).map(t => ({ t: t.t || "", c: arr(t.c), s: t.s || "", n: t.n || "" })),
            probs: (r.probs && r.probs.length ? r.probs : [blankProb()]).map(p => ({ p: p.p || "", c: p.c || "", s: p.s || "" })),
            dirty: false };
 }
 function lastMonth() { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); return d.toISOString().slice(0, 7); }
 
-function loadMonth(m) {
+async function loadMonth(m) {
   const draft = store.get(draftKey(m));
   banners = [];
-  if (server && serverMonth === m) {
+  let sentCopy = (server && serverMonth === m) ? null : (draft && draft.dirty ? null : await csLoad(m));
+  if (sentCopy && sentCopy.m && sentCopy.m !== m) sentCopy = null;
+  if (sentCopy) {
+    S = fromServer(sentCopy, m);
+    banners.push(["info", "✅ អ្នកបានបញ្ជូនរបាយការណ៍ខែនេះរួចហើយ។ កែ ឬបន្ថែម ហើយបញ្ជូនម្ដងទៀត ដើម្បីជំនួស។ / Already sent – edit and submit again to replace it."]);
+  } else if (server && serverMonth === m) {
     if (draft && draft.dirty) {
       S = draft;
       banners.push(["info", "✏️ កំពុងបង្ហាញការកែប្រែដែលមិនទាន់បញ្ជូន។ / Showing your unsent changes.",
                     "↩️ បង្ហាញកំណែដែលបានបញ្ជូនរួច / Show the version already sent", () => { S = fromServer(server, m); save(); loadMonthUI(); }]);
     } else {
       S = fromServer(server, m);
-      banners.push(["info", "✅ អ្នកបានបញ្ជូនរបាយការណ៍ខែនេះរួចហើយ។ កែ ហើយបញ្ជូនម្ដងទៀត ដើម្បីជំនួស។ / Already sent – edit and submit again to replace it."]);
+      banners.push(["info", "✅ អ្នកបានបញ្ជូនរបាយការណ៍ខែនេះរួចហើយ។ កែ ឬបន្ថែម ហើយបញ្ជូនម្ដងទៀត ដើម្បីជំនួស។ / Already sent – edit and submit again to replace it."]);
     }
   } else {
     S = draft || fresh(m);
   }
-  if (!S.tasks.length) S.tasks.push(blankTask());
+  S = tidy(S); openTasks = new WeakSet();
+  if (!S.tasks.length) S.tasks.push(newTask());
   const pend = store.get(pendKey(m));
   if (pend) banners.unshift(["warn", `⚠️ របាយការណ៍វែង៖ បានបញ្ជូនផ្នែកទី${KN(pend.part - 1)} រួចហើយ។ សូមចុចប៊ូតុងខាងក្រោម ដើម្បីបញ្ជូនផ្នែកបន្ទាប់ (${KN(pend.tasks.length + pend.probs.length)} ជួរ)។<br>Long report: part ${pend.part - 1} was sent – tap the button below to send the rest.`]);
   loadMonthUI();
@@ -203,16 +278,25 @@ function renderBanners() {
 function renderAll() {
   $("mon").value = String(+S.m.slice(5)); $("yr").value = S.m.slice(0, 4);
   $("name").value = S.name; $("pos").value = S.pos; $("dept").value = S.dept;
-  renderChips($("company"), S.company, v => { S.company = v; save(); renderAll(); });
+  renderChips($("company"), COMPANIES, S.company, v => {
+    S.company = v;
+    for (const t of S.tasks) if (!t.t.trim() && v.length === 1) t.c = [...v];   // empty rows follow my company
+    save(); renderAll();
+  });
   renderTasks(); renderProbs(); totals(); checkInfo();
 }
-function renderChips(box, value, onPick) {
+function renderChips(box, options, value, onChange, more) {     // tap to add / remove: several can be on
   box.innerHTML = "";
-  for (const c of COMPANIES) {
-    const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (c === value ? " on" : ""); b.textContent = c;
-    b.onclick = () => { onPick(c === value ? "" : c); if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged(); };
+  const on = arr(value);
+  for (const c of [...options, ...on.filter(x => !options.includes(x))]) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (on.includes(c) ? " on" : ""); b.textContent = c;
+    b.onclick = () => {
+      onChange(on.includes(c) ? on.filter(x => x !== c) : COMPANIES.filter(x => x === c || on.includes(x)).concat(on.filter(x => !COMPANIES.includes(x))));
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+    };
     box.appendChild(b);
   }
+  if (more) { const b = document.createElement("button"); b.type = "button"; b.className = "chip more"; b.textContent = "⋯ ក្រុមហ៊ុនផ្សេង / More"; b.onclick = more; box.appendChild(b); }
 }
 function field(label, value, onInput, multi, req) {
   const wrap = document.createElement("div");
@@ -226,37 +310,88 @@ function field(label, value, onInput, multi, req) {
 }
 function grow(el) { el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight + 3, 260) + "px"; }
 
-function taskProblem(t) {
-  if (!t.t.trim()) return (t.c || t.s || t.n.trim()) ? "សូមសរសេរការងារ / Please write the task" : "";
-  if (!t.c) return "សូមជ្រើសក្រុមហ៊ុន / Please choose the company";
-  if (!t.s) return "សូមជ្រើសស្ថានភាព / Please choose the status";
-  return "";
+function taskProblem(t) {      // only a row with details but no task is a problem; everything else is optional
+  return (!t.t.trim() && (t.c.length || t.s || t.n.trim())) ? "សូមជ្រើស ឬវាយការងារ (ជួរនេះនឹងមិនបញ្ជូនទេ) / Choose or type the task (this row will not be sent)" : "";
+}
+let openTasks = new WeakSet();       // tasks shown open for editing (the others are shown short)
+const STATUS = { done: ["done", "✅ រួចរាល់"], todo: ["todo", "⏳ មិនទាន់រួចរាល់"], "": ["none", "— មិនទាន់ជ្រើសស្ថានភាព"] };
+
+function statusButtons(t, card) {
+  const seg = document.createElement("div"); seg.className = "seg";
+  seg.innerHTML = `<button type="button" class="ok${t.s === "done" ? " on" : ""}">✅ រួចរាល់</button><button type="button" class="no${t.s === "todo" ? " on" : ""}">⏳ មិនទាន់រួចរាល់</button>`;
+  const [bOk, bNo] = seg.children;
+  const set = v => { t.s = t.s === v ? "" : v; save(); bOk.classList.toggle("on", t.s === "done"); bNo.classList.toggle("on", t.s === "todo"); mark(card, t);
+                     const bd = card.querySelector(".badge"); if (bd) { bd.className = "badge " + STATUS[t.s][0]; bd.textContent = STATUS[t.s][1]; } };
+  bOk.onclick = () => set("done"); bNo.onclick = () => set("todo");
+  return seg;
+}
+function delButton(t, i) {
+  const del = document.createElement("button"); del.className = "del"; del.textContent = "✕"; del.title = "លុប / Delete";
+  del.onclick = async () => { if ((t.t || t.n) && !(await ask("លុបការងារនេះ? / Delete this task?"))) return; S.tasks.splice(i, 1); if (!S.tasks.length) S.tasks.push(newTask()); save(); renderTasks(); };
+  return del;
 }
 function renderTasks() {
   const box = $("tasks"); box.innerHTML = "";
-  S.tasks.forEach((t, i) => {
-    const card = document.createElement("div"); card.className = "card";
-    const hd = document.createElement("div"); hd.className = "hd";
-    hd.innerHTML = `<span class="num">${KN(i + 1)}</span>`;
-    const del = document.createElement("button"); del.className = "del"; del.textContent = "✕"; del.title = "លុប / Delete";
-    del.onclick = async () => { if ((t.t || t.n) && !(await ask("លុបការងារនេះ? / Delete this task?"))) return; S.tasks.splice(i, 1); if (!S.tasks.length) S.tasks.push(blankTask()); save(); renderTasks(); };
-    hd.appendChild(del); card.appendChild(hd);
-    card.appendChild(field("ការងារ / Task", t.t, v => { t.t = v; save(); mark(card, t); }, true, true));
-    const cl = document.createElement("label"); cl.innerHTML = 'ក្រុមហ៊ុន / Company <span class="req">*</span>'; card.appendChild(cl);
-    const chips = document.createElement("div"); chips.className = "chips"; card.appendChild(chips);
-    const pick = v => { t.c = v; save(); renderChips(chips, t.c, pick); mark(card, t); };
-    renderChips(chips, t.c, pick);
-    const sl = document.createElement("label"); sl.innerHTML = 'ស្ថានភាពការងារ / Status <span class="req">*</span>'; card.appendChild(sl);
-    const seg = document.createElement("div"); seg.className = "seg";
-    seg.innerHTML = `<button type="button" class="ok${t.s === "done" ? " on" : ""}">✅ រួចរាល់</button><button type="button" class="no${t.s === "todo" ? " on" : ""}">⏳ មិនទាន់រួចរាល់</button>`;
-    const [bOk, bNo] = seg.children;
-    bOk.onclick = () => { t.s = t.s === "done" ? "" : "done"; save(); bOk.classList.toggle("on", t.s === "done"); bNo.classList.remove("on"); mark(card, t); };
-    bNo.onclick = () => { t.s = t.s === "todo" ? "" : "todo"; save(); bNo.classList.toggle("on", t.s === "todo"); bOk.classList.remove("on"); mark(card, t); };
-    card.appendChild(seg);
-    card.appendChild(field("កំណត់សម្គាល់ / Note", t.n, v => { t.n = v; save(); }, true));
-    const err = document.createElement("div"); err.className = "err"; card.appendChild(err);
-    box.appendChild(card); mark(card, t);
-  });
+  S.tasks.forEach((t, i) => box.appendChild(t.t.trim() && !openTasks.has(t) ? shortCard(t, i) : openCard(t, i)));
+}
+function shortCard(t, i) {            // a filled task: one line + ✏️ Edit (tap to open it again)
+  const card = document.createElement("div"); card.className = "card";
+  const row = document.createElement("div"); row.className = "mini";
+  row.innerHTML = `<span class="num">${KN(i + 1)}</span><div class="body"><div class="tt">${esc(t.t)}</div>
+    <div class="meta">🏢 ${esc(arr(t.c).join(", ") || "—")} · <span class="badge ${STATUS[t.s][0]}">${STATUS[t.s][1]}</span>${t.n.trim() ? " · 📝 " + esc(t.n.trim().slice(0, 60)) : ""}</div></div>`;
+  const edit = document.createElement("button"); edit.className = "edit"; edit.textContent = "✏️ កែ / Edit";
+  const open = () => { openTasks.add(t); renderTasks(); const c = $("tasks").children[i]; if (c) c.scrollIntoView({ behavior: "smooth", block: "center" }); };
+  edit.onclick = open; row.querySelector(".body").onclick = open;
+  row.appendChild(edit); row.appendChild(delButton(t, i)); card.appendChild(row);
+  const qs = statusButtons(t, card); qs.style.marginTop = "8px"; card.appendChild(qs);      // quick ✅ / ⏳ without opening
+  const err = document.createElement("div"); err.className = "err"; card.appendChild(err);
+  return card;
+}
+function openCard(t, i) {
+  const card = document.createElement("div"); card.className = "card";
+  const hd = document.createElement("div"); hd.className = "hd";
+  hd.innerHTML = `<span class="num">${KN(i + 1)}</span>`;
+  const right = document.createElement("div");
+  if (t.t.trim()) {
+    const close = document.createElement("button"); close.className = "close"; close.textContent = "✔ រួចរាល់ការកែ / Done";
+    close.onclick = () => { openTasks.delete(t); renderTasks(); };
+    right.appendChild(close);
+  }
+  right.appendChild(delButton(t, i)); hd.appendChild(right); card.appendChild(hd);
+  const tl = document.createElement("label"); tl.innerHTML = 'ការងារ / Task <span class="req">*</span>'; card.appendChild(tl);
+  const sel = document.createElement("select"); sel.className = "task";
+  const custom = t.o || (t.t && !TASKS.includes(t.t) && !MINE.includes(t.t));
+  sel.innerHTML = `<option value="">— ជ្រើសរើសការងារ / Choose a task —</option>` +
+    TASKS.map(x => `<option>${esc(x)}</option>`).join("") +
+    (MINE.length ? `<optgroup label="ការងារដែលអ្នកធ្លាប់វាយ / Tasks you typed before">${MINE.map(x => `<option>${esc(x)}</option>`).join("")}</optgroup>` : "") +
+    `<option value="${OTHER}">✏️ ផ្សេងៗ – វាយការងារផ្សេង / Other (type it)</option>`;
+  sel.value = custom ? OTHER : (t.t || "");
+  const ta = document.createElement("textarea"); ta.rows = 2; ta.className = "custom";
+  ta.placeholder = "វាយការងារនៅទីនេះ / Type the task here"; ta.value = custom ? t.t : ""; ta.hidden = !custom;
+  sel.onchange = () => {
+    openTasks.add(t);
+    if (sel.value === OTHER) { t.o = true; t.t = ta.value; ta.hidden = false; ta.focus(); }
+    else { t.o = false; t.t = sel.value; ta.hidden = true; }
+    save(); mark(card, t);
+  };
+  ta.oninput = () => { openTasks.add(t); t.t = ta.value; save(); grow(ta); mark(card, t); };
+  card.appendChild(sel); card.appendChild(ta); if (custom) setTimeout(() => grow(ta), 0);
+  const cl = document.createElement("label"); cl.textContent = "ក្រុមហ៊ុន / Company (ជ្រើសបានច្រើន)"; card.appendChild(cl);
+  const chips = document.createElement("div"); chips.className = "chips"; card.appendChild(chips);
+  let all = false;
+  const draw = () => {
+    const mine = arr(S.company);
+    const showAll = all || !mine.length || mine.length === COMPANIES.length;
+    renderChips(chips, showAll ? COMPANIES : mine, t.c, v => { openTasks.add(t); t.c = v; save(); draw(); mark(card, t); },
+                showAll ? null : () => { all = true; draw(); });
+  };
+  draw();
+  const sl = document.createElement("label"); sl.textContent = "ស្ថានភាពការងារ / Status"; card.appendChild(sl);
+  card.appendChild(statusButtons(t, card));
+  card.appendChild(field("កំណត់សម្គាល់ / Note", t.n, v => { openTasks.add(t); t.n = v; save(); }, true));
+  const err = document.createElement("div"); err.className = "err"; card.appendChild(err);
+  mark(card, t);
+  return card;
 }
 function mark(card, t) {
   const p = showErrors ? taskProblem(t) : "";
@@ -280,16 +415,15 @@ function renderProbs() {
 function filled() { return S.tasks.filter(t => t.t.trim()); }
 function totals() {
   const ts = filled(), done = ts.filter(t => t.s === "done").length, todo = ts.filter(t => t.s === "todo").length;
-  $("tot").innerHTML = `ការងារ <b>${KN(ts.length)}</b> · រួចរាល់ <b class="ok">${KN(done)}</b> · មិនទាន់រួចរាល់ <b class="no">${KN(todo)}</b>`;
+  const none = ts.length - done - todo;
+  $("tot").innerHTML = `ការងារ <b>${KN(ts.length)}</b> · រួចរាល់ <b class="ok">${KN(done)}</b> · មិនទាន់រួចរាល់ <b class="no">${KN(todo)}</b>` +
+    (none ? ` · មិនទាន់ជ្រើសស្ថានភាព <b>${KN(none)}</b>` : "");
   const pend = store.get(pendKey(S.m));
   $("send").textContent = pend ? `📤 បញ្ជូនផ្នែកទី${KN(pend.part)} / Send part ${pend.part}` : "📤 បញ្ជូនរបាយការណ៍ / Submit";
   $("send").disabled = !IN_TG;
 }
 function infoProblem() {
-  const miss = [];
-  if (!S.name.trim()) miss.push("ឈ្មោះ"); if (!S.pos.trim()) miss.push("តួនាទី");
-  if (!S.dept.trim()) miss.push("ផ្នែក"); if (!S.company) miss.push("ក្រុមហ៊ុន");
-  return miss.length ? "សូមបំពេញ៖ " + miss.join(", ") + " / Please fill in all staff details" : "";
+  return S.name.trim() ? "" : "សូមបំពេញឈ្មោះ / Please fill in your name";
 }
 function checkInfo() { $("errInfo").textContent = showErrors ? infoProblem() : ""; }
 
@@ -307,9 +441,9 @@ function setupMonth() {
 }
 for (const [id, key] of [["name", "name"], ["pos", "pos"], ["dept", "dept"]])
   $(id).oninput = () => { S[key] = $(id).value; save(); checkInfo(); };
-$("addTask").onclick = () => { S.tasks.push(blankTask()); save(); renderTasks();
+$("addTask").onclick = () => { const t = newTask(); S.tasks.push(t); openTasks.add(t); save(); renderTasks();
   const cards = $("tasks").children; cards[cards.length - 1].scrollIntoView({ behavior: "smooth", block: "center" });
-  setTimeout(() => cards[cards.length - 1].querySelector("textarea").focus(), 350); };
+  setTimeout(() => { const sel = cards[cards.length - 1].querySelector("select"); if (sel) sel.focus(); }, 350); };
 $("addProb").onclick = () => { S.probs.push(blankProb()); save(); renderProbs(); };
 
 // ---------- submit (a long report goes in parts: Telegram takes 4096 bytes at a time) ----------
@@ -337,19 +471,21 @@ function fail(msg) { if (tg && tg.HapticFeedback) tg.HapticFeedback.notification
 $("send").onclick = async () => {
   if (!IN_TG) return;
   const pend = store.get(pendKey(S.m));
-  const head = { v: 1, m: S.m, name: S.name.trim(), pos: S.pos.trim(), dept: S.dept.trim(), company: S.company };
+  const head = { v: 1, m: S.m, name: S.name.trim(), pos: S.pos.trim(), dept: S.dept.trim(), company: arr(S.company) };
   let tasks, probs, mode, part;
   if (pend) { tasks = pend.tasks; probs = pend.probs; mode = "append"; part = pend.part; }
   else {
     showErrors = true; renderTasks(); checkInfo();
-    const bad = infoProblem() || S.tasks.map(taskProblem).find(Boolean);
-    if (bad) { fail(bad); const first = document.querySelector(".card.bad") || $("errInfo"); first.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-    tasks = filled().map(t => ({ t: t.t.trim(), c: t.c, s: t.s, n: t.n.trim() }));
-    if (!tasks.length) { fail("សូមបញ្ចូលការងារយ៉ាងហោចណាស់មួយ / Please add at least one task"); return; }
+    if (infoProblem()) { fail(infoProblem()); $("name").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    tasks = filled().map(t => ({ t: t.t.trim(), c: arr(t.c), s: t.s, n: t.n.trim() }));
+    if (!tasks.length) { fail("សូមជ្រើស ឬវាយការងារយ៉ាងហោចណាស់មួយ / Please choose or type at least one task"); return; }
+    const skipped = S.tasks.filter(t => taskProblem(t)).length;
+    if (skipped && !(await ask(`ជួរ ${KN(skipped)} មិនទាន់មានការងារ ហើយនឹងមិនត្រូវបញ្ជូនទេ។ បន្តទៀត? / ${skipped} row(s) have no task and will not be sent. Continue?`))) return;
     probs = S.probs.filter(p => p.p.trim() || p.c.trim() || p.s.trim()).map(p => ({ p: p.p.trim(), c: p.c.trim(), s: p.s.trim() }));
     mode = "replace"; part = 1;
   }
   const btn = $("send"); btn.disabled = true; btn.textContent = "⏳ …";
+  if (mode === "replace") await csSave(S.m, await pack({ ...head, tasks, probs }));   // copy to edit later
   const res = await fit({ ...head, mode, part }, tasks, probs);
   if (!res) { btn.disabled = false; totals(); fail("ការងារមួយវែងពេក។ សូមកាត់ឲ្យខ្លី។ / One task is too long – please shorten it."); return; }
   if (res.tasks.length || res.probs.length) {
@@ -366,6 +502,7 @@ $("send").onclick = async () => {
 // ---------- start ----------
 (async function start() {
   setupMonth();
+  TASKS = store.get("hq_mr_list") || DEFAULT_TASKS; MINE = store.get(`hq_mr_mine_${uid}`) || [];
   let m = new URLSearchParams(location.search).get("m") || lastMonth();
   const hash = new URLSearchParams(location.search).get("d");
   if (hash && window.DecompressionStream) {
@@ -373,6 +510,8 @@ $("send").onclick = async () => {
       const d = await unpack(hash);
       profile = d.p || {}; if (d.m) m = d.m;
       if (d.r) { server = d.r; serverMonth = d.m; }
+      if (Array.isArray(d.l)) { TASKS = d.l; store.set("hq_mr_list", d.l); }
+      if (Array.isArray(d.y)) { MINE = d.y; store.set(`hq_mr_mine_${uid}`, d.y); }
     } catch (e) {}
   }
   loadMonth(m);
