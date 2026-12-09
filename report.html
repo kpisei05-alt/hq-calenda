@@ -37,6 +37,7 @@
   textarea { resize:vertical; min-height:44px; line-height:1.55; }
   textarea.custom { margin-top:6px; }
   .chip.more { border-style:dashed; color:var(--muted); }
+  textarea.qnote { margin-top:8px; min-height:40px; font-size:14px; padding:8px 10px; }
   /* searchable drop list with ➕ Add New */
   .combo { position:relative; }
   .combo input { padding-right:34px; }
@@ -517,12 +518,16 @@ function shortCard(t, i, num) {            // a filled task: one line + ✏️ E
   const card = document.createElement("div"); card.className = "card";
   const row = document.createElement("div"); row.className = "mini";
   row.innerHTML = `<span class="num">${KN(num)}</span><div class="body"><div class="tt">${esc(t.t)}</div>
-    <div class="meta">🏢 ${esc(arr(t.c).join(", ") || "—")} · <span class="badge ${STATUS[t.s][0]}">${STATUS[t.s][1]}</span>${t.n.trim() ? " · 📝 " + esc(t.n.trim().slice(0, 60)) : ""}</div></div>`;
+    <div class="meta">🏢 ${esc(arr(t.c).join(", ") || "—")} · <span class="badge ${STATUS[t.s][0]}">${STATUS[t.s][1]}</span></div></div>`;
   const edit = document.createElement("button"); edit.className = "edit"; edit.textContent = "✏️ កែ / Edit";
   const open = () => { openTasks.add(t); renderTasks(); const c = document.querySelector(`#tasks [data-k="${i}"]`); if (c) c.scrollIntoView({ behavior: "smooth", block: "center" }); };
   edit.onclick = open; row.querySelector(".body").onclick = open;
   row.appendChild(edit); row.appendChild(delButton(t, i)); card.appendChild(row);
   const qs = statusButtons(t, card); qs.style.marginTop = "8px"; card.appendChild(qs);      // quick ✅ / ⏳ without opening
+  const note = document.createElement("textarea"); note.className = "qnote"; note.rows = 1;    // 📝 note without opening
+  note.placeholder = "📝 កំណត់សម្គាល់ / Note"; note.value = t.n || "";
+  note.oninput = () => { t.n = note.value; save(); grow(note); };
+  card.appendChild(note); setTimeout(() => grow(note), 0);
   const err = document.createElement("div"); err.className = "err"; card.appendChild(err);
   return card;
 }
