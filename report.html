@@ -135,16 +135,108 @@
   .send { width:100%; height:48px; border:none; border-radius:12px; background:var(--accent); color:#fff; font:inherit;
           font-size:16px; font-weight:700; cursor:pointer; }
   .send:disabled { background:#c9c9ce; cursor:default; }
+  .btns { display:grid; grid-template-columns:1fr 2.2fr; gap:8px; }
+  .save { height:48px; border:1.5px solid var(--accent); border-radius:12px; background:#fff; color:var(--accent); font:inherit;
+          font-size:15px; font-weight:700; cursor:pointer; }
+  .save:disabled { border-color:var(--line); color:var(--ok); background:#f6faf7; cursor:default; }
+  /* ☑ select tasks to delete */
+  .seltools { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 8px; }
+  .seltools button { border:1.5px solid var(--line); background:#fff; border-radius:10px; padding:6px 8px; font:inherit;
+                     font-size:13px; cursor:pointer; color:var(--text); white-space:nowrap; }
+  .seltools button.del2 { border-color:var(--no); color:var(--no); font-weight:700; }
+  .seltools button.del2:disabled { opacity:.45; cursor:default; }
+  .seltools button.on { background:var(--soft); border-color:var(--accent); color:var(--accent); font-weight:700; }
+  .pickrow { display:flex; align-items:center; gap:8px; margin:-2px 0 6px; font-size:13.5px; color:var(--accent); font-weight:600; cursor:pointer; }
+  .pickrow input { width:20px; height:20px; accent-color:var(--no); }
+  .card.picked { border-color:var(--no); background:#fff8f7; }
+
+  /* tabs: ✍️ fill · 📥 download · 📝 minutes (one Mini App) */
+  .tabs { display:flex; gap:6px; margin:8px -118px 0 0; overflow-x:auto; scrollbar-width:none; }
+  .tabs::-webkit-scrollbar { display:none; }
+  .tabs button { flex:1 0 auto; border:none; border-radius:10px 10px 0 0; padding:8px 12px 9px; margin-bottom:-10px;
+                 background:rgba(255,255,255,.14); color:#fff; font:inherit; font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap; }
+  .tabs button.on { background:var(--bg); color:var(--accent); }
+  .tabs button[hidden] { display:none; }
+  .pane[hidden], [hidden] { display:none !important; }
+  #paneMt { --blue:#1f3864; --okbg:#e7f4ea; --nobg:#fdecea; }
+  #paneMt .row2 > div, #paneDl .row2 > * { min-width:0; }
+  /* 📥 download tab */
+  #paneDl .wrap { max-width:560px; margin:0 auto; padding:12px 12px 110px; }
+  #paneDl .box { background:#fff; border-radius:14px; padding:14px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+  #paneDl h2 { font-size:15px; margin:0 0 10px; color:var(--accent); line-height:1.6; }
+  #paneDl label.l { display:block; font-size:13px; color:#55555a; margin:10px 0 4px; }
+  #paneDl select, #paneDl input { width:100%; font:inherit; font-size:15px; color:var(--text); background:#fff; border:1.5px solid var(--line); border-radius:10px; padding:9px 11px; outline:none; }
+  #paneDl select:focus, #paneDl input:focus { border-color:var(--accent); }
+  #paneDl .seg { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  #paneDl .seg button { border:1.5px solid var(--line); background:#fff; border-radius:10px; padding:9px 4px; font:inherit; font-size:14px; cursor:pointer; color:var(--text); line-height:1.4; }
+  #paneDl .seg button small { display:block; font-size:11.5px; color:var(--muted); }
+  #paneDl .seg button.on { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700; }
+  #paneDl .seg button.on small { color:#f3d9db; }
+  #paneDl .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  #paneDl .range { display:grid; grid-template-columns:auto 1fr 1fr; gap:8px; align-items:center; margin-top:6px; }
+  #paneDl .range span { font-size:13px; color:#55555a; min-width:52px; }
+  #paneDl .files label { display:flex; gap:10px; align-items:center; border:1.5px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:8px; cursor:pointer; line-height:1.45; }
+  #paneDl .files label.on { border-color:var(--accent); background:var(--soft); }
+  #paneDl .files input { width:20px; height:20px; accent-color:var(--accent); flex:none; }
+  #paneDl .files small { display:block; color:var(--muted); font-size:12px; }
+  #paneDl .files label[hidden] { display:none; }
+  #paneDl .me { font-weight:700; padding:6px 0; }
+  #paneDl .note { font-size:12.5px; color:var(--muted); line-height:1.55; }
+  #paneDl .sum { font-size:13px; color:#55555a; text-align:center; margin-bottom:6px; line-height:1.5; }
+  #paneDl .foot { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--line); padding:8px 12px 12px; z-index:6; }
+  #paneDl .foot .in { max-width:560px; margin:0 auto; }
+  #paneDl .send { width:100%; height:48px; border:none; border-radius:12px; background:var(--accent); color:#fff; font:inherit; font-size:16px; font-weight:700; cursor:pointer; }
+  #paneDl .send:disabled { background:#c9c9ce; cursor:default; }
+  #paneDl .warn { background:#fff4e0; color:#8a5200; border-radius:12px; padding:10px 12px; margin-bottom:12px; font-size:13.5px; line-height:1.55; }
+  /* 📝 minutes tab */
+  #paneMt .wrap { max-width:620px; margin:0 auto; padding:12px 12px 110px; }
+  #paneMt .box { background:#fff; border-radius:14px; padding:14px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+  #paneMt h2 { font-size:15px; margin:0 0 6px; color:var(--accent); line-height:1.6; }
+  #paneMt label { display:block; font-size:13px; color:#55555a; margin:9px 0 4px; }
+  #paneMt input, #paneMt textarea { width:100%; font:inherit; font-size:15px; color:var(--text); background:#fff; border:1.5px solid var(--line); border-radius:10px; padding:9px 11px; outline:none; }
+  #paneMt input:focus, #paneMt textarea:focus { border-color:var(--accent); }
+  #paneMt textarea { resize:vertical; line-height:1.55; min-height:60px; }
+  #paneMt .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  #paneMt .note { font-size:12.5px; color:var(--muted); line-height:1.55; }
+  #paneMt .card { border:1.5px solid var(--line); border-radius:12px; padding:10px 12px 12px; margin:10px 0; background:#fff; }
+  #paneMt .card.area { border-color:#d6c3c5; background:#fdfafa; }
+  #paneMt .card .hd { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  #paneMt .card .hd b { color:var(--blue); }
+  #paneMt .group { border-left:3px solid var(--blue); padding:2px 0 2px 10px; margin:10px 0 4px; }
+  #paneMt .del { border:none; background:none; color:var(--muted); font-size:20px; cursor:pointer; padding:2px 6px; }
+  #paneMt .add { width:100%; border:1.5px dashed var(--accent); color:var(--accent); background:var(--soft); border-radius:12px; padding:9px; font:inherit; font-weight:600; cursor:pointer; margin-top:4px; }
+  #paneMt .add.small { width:auto; padding:6px 12px; font-size:13.5px; border-color:var(--blue); color:var(--blue); background:#eef2fa; }
+  #paneMt .follow { display:flex; gap:8px; align-items:flex-start; border:1.5px solid var(--line); border-radius:10px; padding:8px 10px; margin:6px 0; }
+  #paneMt .follow .t { flex:1; line-height:1.5; }
+  #paneMt .follow small { color:var(--muted); display:block; }
+  #paneMt .follow button { border:1.5px solid var(--line); background:#fff; border-radius:9px; padding:6px 9px; font:inherit; font-size:13px; cursor:pointer; white-space:nowrap; }
+  #paneMt .follow button.done { background:var(--okbg); border-color:var(--ok); color:var(--ok); font-weight:700; }
+  #paneMt .follow button.open { background:var(--nobg); border-color:var(--no); color:var(--no); font-weight:700; }
+  #paneMt .banner { border-radius:12px; padding:10px 12px; margin-bottom:12px; font-size:13.5px; line-height:1.55; }
+  #paneMt .banner.warn { background:#fff4e0; color:#8a5200; }
+  #paneMt .banner.info { background:#eef4fd; color:#1f4e9b; }
+  #paneMt .banner button { border:none; background:none; color:inherit; text-decoration:underline; font:inherit; padding:0; cursor:pointer; }
+  #paneMt .foot { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--line); padding:8px 12px 12px; z-index:6; }
+  #paneMt .foot .in { max-width:620px; margin:0 auto; }
+  #paneMt .send { width:100%; height:48px; border:none; border-radius:12px; background:var(--accent); color:#fff; font:inherit; font-size:16px; font-weight:700; cursor:pointer; }
+  #paneMt .send:disabled { background:#c9c9ce; cursor:default; }
+  #paneMt .sum { font-size:13px; color:#55555a; text-align:center; margin-bottom:6px; }
 </style>
 </head>
 <body>
-<div class="top"><h1>🗓 របាយការណ៍លទ្ធផលការបិទបញ្ជីប្រចាំខែ</h1><div class="en">Monthly Close Report</div>
+<div class="top"><h1>🗓 របាយការណ៍បិទបញ្ជីប្រចាំខែ</h1><div class="en">Monthly Close Report</div>
   <div class="win">
     <button type="button" id="wMin" title="បង្រួម / Make smaller" aria-label="Make smaller"><svg viewBox="0 0 12 12"><path d="M0 6h12"/></svg></button>
     <button type="button" id="wMax" title="ពង្រីក / Full screen" aria-label="Full screen"><svg viewBox="0 0 12 12"><rect x=".5" y=".5" width="11" height="11"/></svg></button>
     <button type="button" id="wClose" class="x" title="បិទ / Close" aria-label="Close"><svg viewBox="0 0 12 12"><path d="M.5.5l11 11M11.5.5l-11 11"/></svg></button>
   </div>
+  <div class="tabs" id="tabs">
+    <button type="button" data-tab="fill" class="on">✍️ បំពេញ</button>
+    <button type="button" data-tab="dl">📥 ទាញយក</button>
+    <button type="button" data-tab="mt" hidden>📝 កំណត់ហេតុ</button>
+  </div>
 </div>
+<div id="paneFill" class="pane">
 <div class="wrap">
   <div id="banners"></div>
 
@@ -197,6 +289,7 @@
       <input id="sq" type="search" placeholder="🔎 ស្វែងរកការងារដែលបានបញ្ជូន ដើម្បីកែ / Search a sent task to edit">
       <div id="sres"></div>
     </div>
+    <div class="seltools" id="seltools"></div>
     <div id="tasks"></div>
     <button class="add" id="addTask">＋ បន្ថែមការងារ / Add task</button>
   </div>
@@ -213,14 +306,105 @@
     <div class="note" style="margin-bottom:8px">សរសេរផែនការការងារសម្រាប់ខែបន្ទាប់ (ចុះបន្ទាត់បាន) · What you plan to do next month.</div>
     <textarea id="plan" rows="4" placeholder="ឧ. បញ្ចប់ការផ្ទៀងផ្ទាត់ … / e.g. finish the … reconciliation"></textarea>
   </div>
-  <div class="note" style="text-align:center">💾 ទិន្នន័យរក្សាទុកដោយស្វ័យប្រវត្តិ ពេលអ្នកវាយ · Saved as you type</div>
+  <div class="note" style="text-align:center">💾 ចុច <b>Save</b> ដើម្បីរក្សាទុក (មិនទាន់ផ្ញើ) · 📤 <b>Submit</b> ដើម្បីផ្ញើទៅ Bot<br>Save keeps your work in Telegram; Submit sends it.</div>
 </div>
 
 <div class="foot"><div class="in">
   <div class="tot" id="tot"></div>
-  <button class="send" id="send">📤 បញ្ជូនរបាយការណ៍ / Submit</button>
+  <div class="btns"><button class="save" id="saveBtn" disabled>💾 ✓</button>
+  <button class="send" id="send">📤 បញ្ជូនរបាយការណ៍ / Submit</button></div>
 </div></div>
+</div>
+<div id="paneDl" class="pane" hidden>
+<div class="wrap">
+  <div id="dl_warn"></div>
+  <div class="box">
+    <h2>📅 រយៈពេល / Period</h2>
+    <div class="seg" id="dl_kind">
+      <button type="button" data-k="month">ខែ<small>One month</small></button>
+      <button type="button" data-k="year">ឆ្នាំទាំងមូល<small>Whole year</small></button>
+      <button type="button" data-k="range">ចន្លោះខែ<small>From … to …</small></button>
+    </div>
+    <div id="dl_pMonth"><label class="l">ខែ និងឆ្នាំ / Month and year</label><div class="row2"><select id="dl_mM"></select><select id="dl_mY"></select></div></div>
+    <div id="dl_pYear" hidden><label class="l">ឆ្នាំ / Year</label><select id="dl_yY"></select></div>
+    <div id="dl_pRange" hidden>
+      <label class="l">ចន្លោះខែ / Months</label>
+      <div class="range"><span>ពី / From</span><select id="dl_fM"></select><select id="dl_fY"></select></div>
+      <div class="range"><span>ដល់ / To</span><select id="dl_tM"></select><select id="dl_tY"></select></div>
+    </div>
+  </div>
 
+  <div class="box">
+    <h2>👤 បុគ្គលិក / Staff</h2>
+    <div id="dl_staffAdmin" hidden>
+      <input id="dl_sq" type="search" placeholder="🔎 ស្វែងរកឈ្មោះ / Search a name">
+      <select id="dl_staff" size="6" style="margin-top:6px"></select>
+    </div>
+    <div id="dl_staffMe" class="me"></div>
+  </div>
+
+  <div class="box files">
+    <h2>📁 File ដែលចង់បាន / Files</h2>
+    <label data-f="overall" id="dl_fOverall"><input type="checkbox" value="overall"><span>📑 របាយការណ៍រួមសរុប (Word)<small>Overall report: dashboard, staff, companies, every task</small></span></label>
+    <label data-f="word"><input type="checkbox" value="word" checked><span>📄 Word<small>Report in the company form</small></span></label>
+    <label data-f="excel"><input type="checkbox" value="excel" checked><span>📊 Excel + Dashboard<small>Charts, summary, every task, problems</small></span></label>
+    <label data-f="pptx"><input type="checkbox" value="pptx"><span>📽 PowerPoint<small>Slides to present (one file per person)</small></span></label>
+    <label data-f="html"><input type="checkbox" value="html"><span>🌐 Dashboard (HTML)<small>Opens in any browser, with filters</small></span></label>
+  </div>
+  <div class="note" style="text-align:center">Bot នឹងផ្ញើ File មកក្នុង Chat នេះ · The bot sends the files to this chat.</div>
+</div>
+<div class="foot"><div class="in">
+  <div class="sum" id="dl_sum"></div>
+  <button class="send" id="dl_go">📥 ទាញយក / Download</button>
+</div></div>
+</div>
+<div id="paneMt" class="pane" hidden>
+<div class="wrap">
+  <div id="mt_banners"></div>
+  <div class="box">
+    <h2>📋 ព័ត៌មានប្រជុំ / Meeting</h2>
+    <label>ចំណងជើង / Title</label><input id="mt_title">
+    <label>រវាង / Between</label><input id="mt_between" placeholder="នាយកដ្ឋានគណនេយ្យ និងហិរញ្ញវត្ថុ និង …">
+    <div class="row2">
+      <div><label>កាលបរិច្ឆេទប្រជុំ / Date</label><input id="mt_date" type="date"></div>
+      <div><label>ខែបិទបញ្ជី / Close month</label><input id="mt_month" type="month"></div>
+    </div>
+    <label>ទីតាំង / Place</label><input id="mt_place">
+    <label>ប្រធានបទ / Topic</label><input id="mt_topic">
+  </div>
+
+  <div class="box">
+    <h2>I- បញ្ហាប្រឈម / Challenges</h2>
+    <div class="note">ផ្នែកការងារ → ក្រុមហ៊ុន (បើមាន) → បញ្ហា និងសំណើ។ <b>មួយបន្ទាត់ = មួយចំណុច</b> · One line = one point.
+      Bot បានដាក់បញ្ហាពីរបាយការណ៍បុគ្គលិកជាមុនសិន ដើម្បីកែបន្ត។</div>
+    <div id="mt_areas"></div>
+    <button class="add" id="mt_addArea">＋ បន្ថែមផ្នែកការងារ / Add work area</button>
+  </div>
+
+  <div class="box">
+    <h2>II- ដំណោះស្រាយរួម / Overall solutions</h2>
+    <div class="note">តាមផ្នែក (ក- ខ- គ-…) · មួយបន្ទាត់ = មួយចំណុច</div>
+    <div id="mt_sols"></div>
+    <button class="add" id="mt_addSol">＋ បន្ថែមផ្នែក / Add department</button>
+  </div>
+
+  <div class="box" id="mt_followBox">
+    <h2>III- តាមដានសំណើពីប្រជុំមុន / Follow-up</h2>
+    <div class="note">សំណើដែលមិនទាន់ដោះស្រាយពីប្រជុំមុនៗ · ចុច ✔ បើបានដោះស្រាយហើយ</div>
+    <div id="mt_follow"></div>
+  </div>
+
+  <div class="box">
+    <h2>✍️ ចុងរបាយការណ៍ / Signature</h2>
+    <div class="row2">
+      <div><label>ទីកន្លែង / City</label><input id="mt_city"></div>
+      <div><label>ថ្ងៃចុះហត្ថលេខា / Date</label><input id="mt_signed" type="date"></div>
+    </div>
+    <label>រៀបចំដោយ / Prepared by</label><input id="mt_prepared">
+  </div>
+</div>
+<div class="foot"><div class="in"><div class="sum" id="mt_sum"></div><button class="send" id="mt_send">📤 បង្កើត Word + PDF / Make the minutes</button></div></div>
+</div>
 <script>
 const tg = window.Telegram && window.Telegram.WebApp;
 // Opened from a keyboard button (✍️) Telegram gives no initData – only sendData – so check the platform instead
@@ -295,27 +479,27 @@ async function unpack(s) {
 
 // ---------- Telegram cloud copy of what was sent (any device can open it again to edit) ----------
 const CS = (IN_TG && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast("6.9")) ? tg.CloudStorage : null;
-const csKey = (m, i) => `mr_${m}_${i}`;
-function csSave(m, str) {
+const csKey = (m, i, pre = "mr") => `${pre}_${m}_${i}`;
+function csSave(m, str, pre = "mr") {
   if (!CS) return Promise.resolve();
   const parts = []; for (let i = 0; i < str.length; i += 4000) parts.push(str.slice(i, i + 4000));
   const jobs = [["n", String(parts.length)], ...parts.map((p, i) => [String(i), p])];
   return new Promise(done => {
     let left = jobs.length; const t = setTimeout(done, 2500);
     const one = () => { if (--left === 0) { clearTimeout(t); done(); } };
-    for (const [k, v] of jobs) { try { CS.setItem(csKey(m, k), v, one); } catch (e) { one(); } }   // never block Submit
+    for (const [k, v] of jobs) { try { CS.setItem(csKey(m, k, pre), v, one); } catch (e) { one(); } }   // never block Submit
   });
 }
-function csLoad(m) {
+function csLoad(m, pre = "mr") {
   if (!CS) return Promise.resolve(null);
   return new Promise(done => {
     const t = setTimeout(() => done(null), 2500);
-    try { CS.getItem(csKey(m, "n"), (err, n) => {
+    try { CS.getItem(csKey(m, "n", pre), (err, n) => {
       n = +n; if (err || !n) { clearTimeout(t); return done(null); }
-      CS.getItems(Array.from({ length: n }, (_, i) => csKey(m, i)), async (err2, vals) => {
+      CS.getItems(Array.from({ length: n }, (_, i) => csKey(m, i, pre)), async (err2, vals) => {
         clearTimeout(t);
         if (err2 || !vals) return done(null);
-        try { done(await unpackMR(Array.from({ length: n }, (_, i) => vals[csKey(m, i)] || "").join(""))); } catch (e) { done(null); }
+        try { done(await unpackMR(Array.from({ length: n }, (_, i) => vals[csKey(m, i, pre)] || "").join(""))); } catch (e) { done(null); }
       });
     }); } catch (e) { clearTimeout(t); done(null); }
   });
@@ -355,8 +539,12 @@ function lastMonth() { const d = new Date(); const y = d.getMonth() ? d.getFullY
   return `${y}-${String(d.getMonth() || 12).padStart(2, "0")}`; }      // local date (not UTC)
 
 async function loadMonth(m) {
-  const draft = store.get(draftKey(m));
+  let draft = store.get(draftKey(m));
   banners = [];
+  if (!(draft && draft.dirty)) {          // 💾 saved on another phone / computer (Telegram cloud)
+    const cd = await csLoad(m, "md");
+    if (cd && cd.dirty && cd.m === m) { draft = cd; store.set(draftKey(m), cd); }
+  }
   let sentCopy = (server && serverMonth === m) ? null : (draft && draft.dirty ? null : await csLoad(m));
   if (sentCopy && sentCopy.m && sentCopy.m !== m) sentCopy = null;
   if (sentCopy) {
@@ -374,7 +562,7 @@ async function loadMonth(m) {
   } else {
     S = draft || fresh(m);
   }
-  S = tidy(S); openTasks = new WeakSet(); $("sq").value = "";
+  S = tidy(S); openTasks = new WeakSet(); $("sq").value = ""; SEL = null; setUnsaved(false);
   if (!S.tasks.some(t => !t.sent)) S.tasks.push(newTask());       // tasks already sent stay hidden (🔎 search to edit)
   const pend = store.get(pendKey(m));
   if (pend) banners.unshift(["warn", `⚠️ របាយការណ៍វែង៖ បានបញ្ជូនផ្នែកទី${KN(pend.part - 1)} រួចហើយ។ សូមចុចប៊ូតុងខាងក្រោម ដើម្បីបញ្ជូនផ្នែកបន្ទាប់ (${KN(pend.tasks.length + pend.probs.length)} ជួរ)។<br>Long report: part ${pend.part - 1} was sent – tap the button below to send the rest.`]);
@@ -383,7 +571,36 @@ async function loadMonth(m) {
 let banners = [];
 function loadMonthUI() { renderBanners(); renderAll(); }
 
-function save() { S.dirty = true; store.set(draftKey(S.m), S); totals(); }
+// ---------- 💾 Save: changes stay in memory until Save (this device + Telegram cloud) or Submit ----------
+let UNSAVED = false;
+function setUnsaved(on) {
+  UNSAVED = on;
+  try { if (IN_TG) on ? tg.enableClosingConfirmation() : tg.disableClosingConfirmation(); } catch (e) {}
+  const b = $("saveBtn");
+  if (b) { b.disabled = !on; b.textContent = on ? "💾 Save" : "💾 ✓"; b.title = on ? "រក្សាទុក / Save" : "បានរក្សាទុក / Saved"; }
+}
+function save() { S.dirty = true; setUnsaved(true); totals(); }
+async function doSave(quiet) {
+  store.set(draftKey(S.m), S);
+  await csSave(S.m, await pack(S), "md");
+  setUnsaved(false);
+  if (!quiet) toast("💾 បានរក្សាទុក (មិនទាន់បញ្ជូន) / Saved – not submitted yet");
+}
+function ask3(msg) {                   // 'save' | 'no' | 'cancel'
+  if (IN_TG && tg.showPopup && tg.isVersionAtLeast && tg.isVersionAtLeast("6.2"))
+    return new Promise(r => tg.showPopup({ title: "💾 Save?", message: msg, buttons: [
+      { id: "save", type: "default", text: "💾 Save" }, { id: "no", type: "destructive", text: "មិន Save / Don't save" },
+      { id: "cancel", type: "cancel" }] }, id => r(id || "cancel")));
+  try { return Promise.resolve(confirm(msg + "\n\nOK = Save · Cancel = Don't save") ? "save" : "no"); } catch (e) { return Promise.resolve("no"); }
+}
+async function leaveOk() {             // before closing / changing month: unsaved changes -> Save / Don't save / Cancel
+  if (!UNSAVED) return true;
+  const a = await ask3("ការងារមិនទាន់ Save និងមិនទាន់ Submit។ Save មុនចេញ? / Not saved and not submitted. Save first?");
+  if (a === "cancel") return false;
+  if (a === "save") await doSave(true);
+  else setUnsaved(false);
+  return true;
+}
 
 // ---------- rendering ----------
 function renderBanners() {
@@ -453,6 +670,35 @@ function taskProblem(t) {      // only a row with details but no task is a probl
   return (!t.t.trim() && (t.s || t.n.trim())) ? "សូមជ្រើស ឬវាយការងារ (ជួរនេះនឹងមិនបញ្ជូនទេ) / Choose or type the task (this row will not be sent)" : "";
 }
 let openTasks = new WeakSet();       // tasks shown open for editing (the others are shown short)
+let SEL = null;                      // ☑ select mode: Set of picked tasks (only tasks never submitted)
+function renderSelTools() {
+  const bar = $("seltools"), un = S.tasks.filter(t => !t.sent && (t.t.trim() || t.n.trim() || arr(t.c).length));
+  bar.innerHTML = "";
+  const btn = (txt, cls, fn, dis) => { const b = document.createElement("button"); b.type = "button"; b.textContent = txt;
+    if (cls) b.className = cls; b.disabled = !!dis; b.onclick = fn; bar.appendChild(b); return b; };
+  if (!SEL) {
+    if (un.length) btn("☑ ជ្រើស / Select", "", () => { SEL = new Set(); renderTasks(); });
+    return;
+  }
+  const all = un.length && un.every(t => SEL.has(t));
+  btn(all ? "☐ ដោះទាំងអស់ / None" : "☑ ទាំងអស់ / All", all ? "on" : "",
+      () => { SEL = all ? new Set() : new Set(un); renderTasks(); });
+  btn(`🗑 លុប / Delete (${KN(SEL.size)})`, "del2", async () => {
+    if (!(await ask(`លុបការងារ ${KN(SEL.size)} ដែលបានជ្រើស? (មិនទាន់បញ្ជូន) / Delete ${SEL.size} selected task(s)? (not submitted)`))) return;
+    S.tasks = S.tasks.filter(t => !SEL.has(t)); SEL = null;
+    if (!S.tasks.some(x => !x.sent)) S.tasks.push(newTask());
+    save(); renderTasks(); toast("🗑 បានលុប / Deleted");
+  }, !SEL.size);
+  btn("✕ បោះបង់", "", () => { SEL = null; renderTasks(); });
+}
+function pickRow(t, card) {            // checkbox on top of a task card in ☑ select mode
+  const r = document.createElement("label"); r.className = "pickrow";
+  r.innerHTML = `<input type="checkbox"${SEL.has(t) ? " checked" : ""}> ជ្រើសដើម្បីលុប / Select to delete`;
+  const cb = r.querySelector("input");
+  cb.onchange = () => { cb.checked ? SEL.add(t) : SEL.delete(t); card.classList.toggle("picked", cb.checked); renderSelTools(); };
+  card.classList.toggle("picked", SEL.has(t));
+  card.insertBefore(r, card.firstChild);
+}
 const STATUS = { done: ["done", "✅ រួចរាល់"], todo: ["todo", "⏳ មិនទាន់រួចរាល់"], "": ["none", "— មិនទាន់ជ្រើសស្ថានភាព"] };
 
 function statusButtons(t, card) {
@@ -480,9 +726,10 @@ function renderTasks() {           // new tasks + a sent task being edited; othe
   S.tasks.forEach((t, i) => {        // number = place in the whole report, so new tasks go on from the last one
     if (t.sent && !openTasks.has(t)) return;
     const card = t.t.trim() && !openTasks.has(t) ? shortCard(t, i, i + 1) : openCard(t, i, i + 1);
+    if (SEL && !t.sent) pickRow(t, card);
     card.dataset.k = i; box.appendChild(card);
   });
-  renderSent();
+  renderSelTools(); renderSent();
 }
 function unsentChanges() {
   return S.tasks.some(t => (t.sent && t.ed) || (!t.sent && t.t.trim())) || !!S.del;
@@ -541,13 +788,13 @@ function openCard(t, i, num) {
     sv.onclick = () => {
       if (!t.t.trim()) { fail("សូមជ្រើស ឬវាយការងារ / Choose or type the task"); return; }
       t.ed = true; openTasks.delete(t); save(); renderTasks();
-      toast("💾 បានរក្សាទុក · ចុច 📤 បញ្ជូន ដើម្បីបញ្ជូនទៅ Bot / Saved – tap Submit to send it");
+      doSave(true); toast("💾 បានរក្សាទុក · ចុច 📤 បញ្ជូន ដើម្បីបញ្ជូនទៅ Bot / Saved – tap Submit to send it");
     };
     right.appendChild(sv);
     card.classList.add("editing");
   } else if (t.t.trim()) {
     const close = document.createElement("button"); close.className = "close"; close.textContent = "💾 រក្សាទុក / Save";
-    close.onclick = () => { openTasks.delete(t); save(); renderTasks(); };
+    close.onclick = () => { openTasks.delete(t); save(); renderTasks(); doSave(); };
     right.appendChild(close);
   }
   right.appendChild(delButton(t, i)); hd.appendChild(right); card.appendChild(hd);
@@ -661,10 +908,11 @@ function openCal(open) {
   $("mcal").hidden = !open;
   if (open) { calYear = +S.m.slice(0, 4); calMon = +S.m.slice(5); drawCal(); }
 }
-function pickMonth(m) {
+async function pickMonth(m) {
   openCal(false);
   if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
   if (m === S.m) return;
+  if (!(await leaveOk())) return;
   showErrors = false; loadMonth(m);
 }
 function stepCal(n) {
@@ -761,6 +1009,7 @@ function ask(msg) {           // Telegram's own yes/no box when it has one
 }
 function fail(msg) { if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error"); if (tg && tg.showAlert && tg.isVersionAtLeast && tg.isVersionAtLeast("6.2")) tg.showAlert(msg); else alert(msg); }
 
+$("saveBtn").onclick = () => doSave();
 $("send").onclick = async () => {
   if (!IN_TG) return;
   const pend = store.get(pendKey(S.m));
@@ -781,10 +1030,11 @@ $("send").onclick = async () => {
   const finish = () => {               // after sending: every task counts as sent (hidden next time)
     if (mode !== "replace") return;
     S.tasks = S.tasks.filter(t => t.t.trim()).map(t => ({ ...t, sent: true, ed: false, o: false })); S.del = 0;
-    S.dirty = false; store.set(draftKey(S.m), S);
+    S.dirty = false; store.set(draftKey(S.m), S); setUnsaved(false);
   };
   const btn = $("send"); btn.disabled = true; btn.textContent = "⏳ …";
-  if (mode === "replace") await csSave(S.m, await pack({ ...head, tasks, probs }));   // copy to edit later
+  if (mode === "replace") await Promise.all([csSave(S.m, await pack({ ...head, tasks, probs })),   // copy to edit later
+                                             csSave(S.m, "", "md")]);                             // saved draft: done
   const res = await fit({ ...head, mode, part }, tasks, probs);
   if (!res) { btn.disabled = false; totals(); fail("ការងារមួយវែងពេក។ សូមកាត់ឲ្យខ្លី។ / One task is too long – please shorten it."); return; }
   if (res.tasks.length || res.probs.length) {
@@ -832,8 +1082,9 @@ function shrink() {
 }
 $("wMax").onclick = () => { isBig() ? shrink() : enlarge(); setTimeout(winIcons, 400); };
 $("wMin").onclick = () => { shrink(); setTimeout(winIcons, 400); };
-$("wClose").onclick = async () => {
-  if (S && unsentChanges() && !(await ask("បិទដោយមិនទាន់បញ្ជូន? ការកែប្រែនៅរក្សាទុកក្នុងទូរស័ព្ទ/កុំព្យូទ័រនេះ។ / Close without submitting? Your changes stay saved on this device."))) return;
+$("wClose").onclick = async () => {    // submitted or saved -> closes at once; otherwise Save / Don't save / Cancel
+  if (S && !(await leaveOk())) return;
+  try { if (IN_TG) tg.disableClosingConfirmation(); } catch (e) {}
   if (IN_TG && tg.close) tg.close(); else window.close();
 };
 if (tgFull()) {
@@ -866,6 +1117,278 @@ winIcons();
     } catch (e) {}
   }
   loadMonth(m);
+})();
+
+// ===================== 📥 download tab =====================
+(function () {
+const tg = window.Telegram && window.Telegram.WebApp;
+const IN_TG = !!(tg && (tg.initData || (tg.platform && tg.platform !== "unknown")));
+if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+const $ = id => document.getElementById("dl_" + id);
+const KH_MONTHS = ["មករា","កុម្ភៈ","មីនា","មេសា","ឧសភា","មិថុនា","កក្កដា","សីហា","កញ្ញា","តុលា","វិច្ឆិកា","ធ្នូ"];
+const KN = s => String(s).replace(/[0-9]/g, d => "០១២៣៤៥៦៧៨៩"[d]);
+const NOW = new Date(), NY = NOW.getFullYear(), NM = NOW.getMonth() + 1;
+let D = { a: 0, me: ["", ""], s: [], y: [] };          // from the bot: admin?, me, staff list, years with reports
+let kind = "month", who = "me";
+
+function b64json(s) {
+  s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "=";
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0))));
+}
+try { const d = new URLSearchParams(location.search).get("dl"); if (d) D = Object.assign(D, b64json(d)); } catch (e) {}
+const years = [...new Set([...(D.y || []), NY, NY - 1])].sort((a, b) => b - a);
+const monthOpts = KH_MONTHS.map((n, i) => `<option value="${i + 1}">ខែ${n} (${String(i + 1).padStart(2, "0")})</option>`).join("");
+const yearOpts = years.map(y => `<option value="${y}">ឆ្នាំ${KN(y)} · ${y}</option>`).join("");
+for (const id of ["mM", "fM", "tM"]) $(id).innerHTML = monthOpts;
+for (const id of ["mY", "yY", "fY", "tY"]) $(id).innerHTML = yearOpts;
+$("mM").value = NM; $("mY").value = NY; $("yY").value = NY;
+$("fM").value = 1; $("fY").value = NY; $("tM").value = NM; $("tY").value = NY;
+
+function setKind(k) {
+  kind = k;
+  for (const b of $("kind").children) b.classList.toggle("on", b.dataset.k === k);
+  $("pMonth").hidden = k !== "month"; $("pYear").hidden = k !== "year"; $("pRange").hidden = k !== "range";
+  summary();
+}
+for (const b of $("kind").children) b.onclick = () => setKind(b.dataset.k);
+
+// staff: Owner / Admin choose everybody or one person; others get only their own report
+if (D.a) {
+  $("staffAdmin").hidden = false; $("staffMe").hidden = true;
+  const draw = () => {
+    const q = $("sq").value.trim().toLowerCase();
+    const list = [["all", "👥 បុគ្គលិកទាំងអស់ / All staff"], ...D.s.filter(([u, n]) => !q || n.toLowerCase().includes(q))];
+    $("staff").innerHTML = list.map(([u, n]) => `<option value="${u}">${n.replace(/</g, "&lt;")}</option>`).join("");
+    $("staff").value = list.some(x => x[0] === who) ? who : "all"; who = $("staff").value;
+  };
+  who = "all"; draw();
+  $("sq").oninput = draw;
+  $("staff").onchange = () => { who = $("staff").value; summary(); };
+} else {
+  $("staffMe").textContent = "👤 " + (D.me[1] || "My report") + " · របាយការណ៍របស់ខ្ញុំ";
+  $("fOverall").hidden = true;
+}
+for (const l of document.querySelectorAll("#paneDl .files label")) {
+  const cb = l.querySelector("input"); l.classList.toggle("on", cb.checked);
+  cb.onchange = () => { l.classList.toggle("on", cb.checked); summary(); };
+}
+for (const id of ["mM", "mY", "yY", "fM", "fY", "tM", "tY"]) $(id).onchange = summary;
+
+const ym = (y, m) => `${y}-${String(m).padStart(2, "0")}`;
+function request() {
+  const files = [...document.querySelectorAll("#paneDl .files input:checked")].filter(i => !i.closest("label").hidden).map(i => i.value);
+  const r = { k: kind, u: D.a ? who : "me", f: files };
+  if (kind === "month") r.p = [ym($("mY").value, $("mM").value)];
+  else if (kind === "year") r.p = [String($("yY").value)];
+  else r.p = [ym($("fY").value, $("fM").value), ym($("tY").value, $("tM").value)].sort();
+  return r;
+}
+function label(r) {
+  if (r.k === "year") return `ឆ្នាំ${KN(r.p[0])}`;
+  const m = s => `ខែ${KH_MONTHS[+s.slice(5) - 1]} ${KN(s.slice(0, 4))}`;
+  return r.k === "month" ? m(r.p[0]) : `${m(r.p[0])} – ${m(r.p[1])}`;
+}
+function summary() {
+  const r = request();
+  const n = r.f.length;
+  const span = r.k === "range" ? ((+r.p[1].slice(0, 4) - +r.p[0].slice(0, 4)) * 12 + (+r.p[1].slice(5) - +r.p[0].slice(5)) + 1) : 0;
+  $("sum").innerHTML = `📅 ${label(r)} · 👤 ${r.u === "all" ? "ទាំងអស់" : r.u === "me" ? (D.me[1] || "ខ្ញុំ") : (D.s.find(x => x[0] === r.u) || ["", ""])[1]} · 📁 ${KN(n)} File` +
+    (span > 36 ? `<br><b style="color:#b42318">ចន្លោះខែវែងពេក (អតិបរមា ៣៦ ខែ) / At most 36 months</b>` : "");
+  $("go").disabled = !n || span > 36 || !IN_TG;
+}
+if (!IN_TG) $("warn").innerHTML = `<div class="warn">ℹ️ សូមបើកទំព័រនេះពីប៊ូតុង 📥 ក្នុង Telegram bot / Open this page from the 📥 button in the bot.</div>`;
+setKind("month");
+$("go").onclick = () => {
+  const r = request();
+  if (!r.f.length) return;
+  try { tg.HapticFeedback && tg.HapticFeedback.notificationOccurred("success"); } catch (e) {}
+  tg.sendData("RQ1:" + JSON.stringify(r));      // the bot makes the files and sends them; Telegram closes this page
+};
+
+})();
+
+// ===================== 📝 minutes tab =====================
+(function () {
+const tg = window.Telegram && window.Telegram.WebApp;
+const IN_TG = !!(tg && (tg.initData || (tg.platform && tg.platform !== "unknown")));
+if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+const $ = id => document.getElementById("mt_" + id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const KN = s => String(s).replace(/[0-9]/g, d => "០១២៣៤៥៦៧៨៩"[d]);
+const LETTERS = "កខគឃងចឆជឈញដឋឌឍណតថទធន";
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+                set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+                del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+let D = { m: today().slice(0, 7), a: [], f: [], by: "", k: [] }, S = null;
+const PEND = "hq_mt_pend";
+function ask(msg) {           // Telegram's own yes/no box when it has one
+  if (tg && tg.showConfirm && tg.isVersionAtLeast && tg.isVersionAtLeast("6.2") && IN_TG) return new Promise(r => tg.showConfirm(msg, r));
+  try { return Promise.resolve(confirm(msg)); } catch (e) { return Promise.resolve(true); }
+}
+
+async function unpack(s) {
+  s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "=";
+  const bytes = Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  return JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text());
+}
+async function pack(obj) {
+  const st = new Blob([new TextEncoder().encode(JSON.stringify(obj))]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+  const a = new Uint8Array(await new Response(st).arrayBuffer()); let s = "";
+  for (let i = 0; i < a.length; i += 8192) s += String.fromCharCode.apply(null, a.subarray(i, i + 8192));
+  return btoa(s);
+}
+const draftKey = () => `hq_mt_draft_${D.m}`;
+function fresh() {
+  return { m: D.m, title: "សង្ខេបរបាយការណ៍ប្រជុំ", between: "នាយកដ្ឋានគណនេយ្យ និងហិរញ្ញវត្ថុ និង ", date: today(),
+           place: "សាលប្រជុំការិយាល័យកណ្តាល", topic: "ការបិទបញ្ជីប្រចាំខែ",
+           areas: (D.a || []).map(a => ({ name: a.name, groups: a.groups.map(g => ({ company: g.company, problems: g.problems.join("\n"), proposals: g.proposals.join("\n") })) })),
+           sols: [{ dept: "គណនេយ្យផ្នែកពន្ធ", items: "" }, { dept: "គណនេយ្យចុះបញ្ជីផ្ទៃក្នុង", items: "" }, { dept: "ផ្នែកលទ្ធកម្ម និងបេឡា", items: "" }],
+           follow: (D.f || []).map(f => ({ ...f, done: false })), city: "ភ្នំពេញ", signed: today(), prepared: D.by || "" };
+}
+function save() { S.dirty = true; store.set(draftKey(), S); sum(); }
+function grow(el) { el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight + 3, 320) + "px"; }
+function ta(value, ph, on) {
+  const t = document.createElement("textarea"); t.value = value || ""; t.placeholder = ph;
+  t.oninput = () => { on(t.value); grow(t); save(); }; setTimeout(() => grow(t), 0); return t;
+}
+function inp(value, ph, on, list) {
+  const i = document.createElement("input"); i.value = value || ""; i.placeholder = ph; if (list) i.setAttribute("list", list);
+  i.oninput = () => { on(i.value); save(); }; return i;
+}
+function lbl(t) { const l = document.createElement("label"); l.textContent = t; return l; }
+function delBtn(fn) { const b = document.createElement("button"); b.className = "del"; b.textContent = "✕"; b.onclick = fn; return b; }
+
+function renderAreas() {
+  const box = $("areas"); box.innerHTML = "";
+  S.areas.forEach((a, i) => {
+    const c = document.createElement("div"); c.className = "card area";
+    const hd = document.createElement("div"); hd.className = "hd"; hd.innerHTML = `<b>1-${i + 1}-</b>`;
+    hd.appendChild(delBtn(async () => { if (await ask("លុបផ្នែកនេះ? / Delete this area?")) { S.areas.splice(i, 1); save(); renderAreas(); } }));
+    c.appendChild(hd);
+    c.appendChild(lbl("ផ្នែកការងារ / Work area")); c.appendChild(inp(a.name, "ឧ. ការងារផ្នែកប្រកាសពន្ធ", v => a.name = v));
+    a.groups.forEach((g, j) => {
+      const gd = document.createElement("div"); gd.className = "group";
+      const gh = document.createElement("div"); gh.className = "hd"; gh.innerHTML = `<span class="note">◆ ក្រុម ${KN(j + 1)}</span>`;
+      gh.appendChild(delBtn(() => { a.groups.splice(j, 1); save(); renderAreas(); })); gd.appendChild(gh);
+      gd.appendChild(lbl("ក្រុមហ៊ុន (បើមាន) / Company (optional)")); gd.appendChild(inp(g.company, "ទុកទទេបាន · e.g. KPC", v => g.company = v, "mt_companies"));
+      gd.appendChild(lbl("• បញ្ហា / Problems (មួយបន្ទាត់ មួយចំណុច)")); gd.appendChild(ta(g.problems, "បញ្ហាទី១\nបញ្ហាទី២", v => g.problems = v));
+      gd.appendChild(lbl("➢ សំណើ / Proposals (Bot តាមដានសំណើនីមួយៗ)")); gd.appendChild(ta(g.proposals, "សំណើទី១\nសំណើទី២", v => g.proposals = v));
+      c.appendChild(gd);
+    });
+    const ag = document.createElement("button"); ag.className = "add small"; ag.textContent = "＋ ក្រុមហ៊ុន/ក្រុម / Add group";
+    ag.onclick = () => { a.groups.push({ company: "", problems: "", proposals: "" }); save(); renderAreas(); };
+    c.appendChild(ag); box.appendChild(c);
+  });
+}
+function renderSols() {
+  const box = $("sols"); box.innerHTML = "";
+  S.sols.forEach((s, i) => {
+    const c = document.createElement("div"); c.className = "card";
+    const hd = document.createElement("div"); hd.className = "hd"; hd.innerHTML = `<b>${LETTERS[i] || ""}-</b>`;
+    hd.appendChild(delBtn(() => { S.sols.splice(i, 1); save(); renderSols(); })); c.appendChild(hd);
+    c.appendChild(lbl("ផ្នែក / Department")); c.appendChild(inp(s.dept, "ឧ. គណនេយ្យផ្នែកពន្ធ", v => s.dept = v));
+    c.appendChild(lbl("ដំណោះស្រាយ (មួយបន្ទាត់ មួយចំណុច) / Solutions")); c.appendChild(ta(s.items, "ដំណោះស្រាយទី១\nដំណោះស្រាយទី២", v => s.items = v));
+    box.appendChild(c);
+  });
+}
+function renderFollow() {
+  const box = $("follow"); box.innerHTML = "";
+  $("followBox").hidden = !S.follow.length;
+  S.follow.forEach(f => {
+    const r = document.createElement("div"); r.className = "follow";
+    r.innerHTML = `<div class="t">${esc(f.t)}<small>ពីប្រជុំថ្ងៃ ${esc(f.from)}</small></div>`;
+    const b = document.createElement("button");
+    const draw = () => { b.className = f.done ? "done" : "open"; b.textContent = f.done ? "✔ បានដោះស្រាយ" : "⏳ កំពុងអនុវត្ត"; };
+    b.onclick = () => { f.done = !f.done; draw(); save(); }; draw();
+    r.appendChild(b); box.appendChild(r);
+  });
+}
+function renderAll() {
+  for (const k of ["title", "between", "date", "place", "topic", "city", "signed", "prepared"]) $(k).value = S[k] || "";
+  $("month").value = S.m;
+  renderAreas(); renderSols(); renderFollow(); sum();
+}
+for (const k of ["title", "between", "date", "place", "topic", "city", "signed", "prepared"]) $(k).oninput = () => { S[k] = $(k).value; save(); };
+$("month").onchange = () => { S.m = $("month").value || S.m; save(); };
+$("addArea").onclick = () => { S.areas.push({ name: "", groups: [{ company: "", problems: "", proposals: "" }] }); save(); renderAreas(); };
+$("addSol").onclick = () => { S.sols.push({ dept: "", items: "" }); save(); renderSols(); };
+const lines = v => String(v || "").split("\n").map(x => x.trim()).filter(Boolean);
+function sum() {
+  const p = S.areas.reduce((n, a) => n + a.groups.reduce((k, g) => k + lines(g.problems).length, 0), 0);
+  const q = S.areas.reduce((n, a) => n + a.groups.reduce((k, g) => k + lines(g.proposals).length, 0), 0);
+  const s = S.sols.reduce((n, x) => n + lines(x.items).length, 0);
+  $("sum").textContent = `បញ្ហា ${KN(p)} · សំណើ ${KN(q)} · ដំណោះស្រាយ ${KN(s)} · តាមដាន ${KN(S.follow.length)}`;
+  const pend = store.get(PEND);
+  $("send").textContent = pend ? `📤 បញ្ជូនផ្នែក ${KN(pend.next)}/${KN(pend.parts.length)} / Send part ${pend.next}` : "📤 បង្កើត Word + PDF / Make the minutes";
+  $("send").disabled = !IN_TG;
+}
+function banners() {
+  const box = $("banners"); box.innerHTML = "";
+  const pend = store.get(PEND);
+  if (pend) box.innerHTML += `<div class="banner warn">⚠️ កំណត់ហេតុវែង៖ បានបញ្ជូនផ្នែក ${KN(pend.next - 1)}/${KN(pend.parts.length)} ហើយ។ ចុចប៊ូតុងខាងក្រោម ដើម្បីបញ្ជូនផ្នែកបន្ទាប់។<br>Long minutes: tap the button below to send the next part.</div>`;
+  if (S.dirty) {
+    const d = document.createElement("div"); d.className = "banner info";
+    d.innerHTML = "✏️ កំពុងបង្ហាញសេចក្ដីព្រាងរបស់អ្នក / Showing your draft. ";
+    const b = document.createElement("button"); b.textContent = "↩️ ចាប់ផ្ដើមថ្មីពីរបាយការណ៍ / Start again from the reports";
+    b.onclick = async () => { if (!(await ask("លុបសេចក្ដីព្រាង? / Discard the draft?"))) return; store.del(draftKey()); S = fresh(); renderAll(); banners(); };
+    d.appendChild(b); box.appendChild(d);
+  }
+  if (!IN_TG) box.innerHTML += `<div class="banner warn">ℹ️ សូមបើកពីប៊ូតុង 📝 ក្នុង Telegram bot / Open this page from the 📝 button in the bot.</div>`;
+}
+$("send").onclick = async () => {
+  let pend = store.get(PEND);
+  if (!pend) {
+    const body = { m: S.m, title: S.title, between: S.between, date: S.date, place: S.place, topic: S.topic,
+      areas: S.areas.map(a => ({ name: a.name, groups: a.groups.map(g => ({ company: g.company, problems: lines(g.problems), proposals: lines(g.proposals) })) })),
+      solutions: S.sols.map(s => ({ dept: s.dept, items: lines(s.items) })),
+      follow: S.follow.map(f => ({ id: f.id, t: f.t, from: f.from, done: !!f.done })), city: S.city, signed: S.signed, prepared: S.prepared };
+    const b = await pack(body), sid = Math.random().toString(36).slice(2, 10), parts = [];
+    for (let i = 0; i < b.length; i += 3800) parts.push(b.slice(i, i + 3800));
+    pend = { sid, parts, next: 1 };
+  }
+  const i = pend.next, n = pend.parts.length;
+  if (i < n) store.set(PEND, { ...pend, next: i + 1 }); else { store.del(PEND); S.dirty = false; store.set(draftKey(), S); }
+  try { tg.HapticFeedback && tg.HapticFeedback.notificationOccurred("success"); } catch (e) {}
+  tg.sendData(`MT1:${pend.sid}:${i}:${n}:${pend.parts[i - 1]}`);
+};
+
+
+(async function start() {
+  const d = new URLSearchParams(location.search).get("mt");
+  if (d && window.DecompressionStream) { try { D = Object.assign(D, await unpack(d)); } catch (e) {} }
+  $("companies") || document.body.insertAdjacentHTML("beforeend", `<datalist id="mt_companies">${(D.k || []).map(c => `<option value="${esc(c)}">`).join("")}</datalist>`);
+  const draft = store.get(draftKey());
+  S = draft && draft.dirty ? draft : fresh();
+  if (draft && draft.dirty) {               // open proposals may have changed since the draft
+    const have = new Set(S.follow.map(f => f.id));
+    for (const f of D.f || []) if (!have.has(f.id)) S.follow.push({ ...f, done: false });
+  }
+  renderAll(); banners();
+})();
+})();
+
+// ---------- tabs ----------
+(function () {
+  const P = new URLSearchParams(location.search);
+  const TITLES = { fill: ["🗓 របាយការណ៍បិទបញ្ជីប្រចាំខែ", "Monthly Close Report"],
+                   dl: ["📥 ទាញយករបាយការណ៍ប្រចាំខែ", "Download monthly reports – filter"],
+                   mt: ["📝 សង្ខេបរបាយការណ៍ប្រជុំបិទបញ្ជី", "Meeting minutes – monthly / yearly close"] };
+  const PANES = { fill: "paneFill", dl: "paneDl", mt: "paneMt" };
+  const btns = [...document.querySelectorAll("#tabs button")];
+  const mtBtn = btns.find(b => b.dataset.tab === "mt");
+  mtBtn.hidden = !P.get("mt");                       // 📝 minutes: Owner / Admin only (the bot adds mt=…)
+  function show(t) {
+    if (!PANES[t] || btns.find(b => b.dataset.tab === t).hidden) t = "fill";
+    for (const b of btns) b.classList.toggle("on", b.dataset.tab === t);
+    for (const [k, id] of Object.entries(PANES)) document.getElementById(id).hidden = k !== t;
+    document.querySelector(".top h1").textContent = TITLES[t][0];
+    document.querySelector(".top .en").textContent = TITLES[t][1];
+    window.scrollTo(0, 0);
+    try { tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged(); } catch (e) {}
+  }
+  for (const b of btns) b.onclick = () => show(b.dataset.tab);
+  show(P.get("tab") || "fill");
 })();
 </script>
 </body>
