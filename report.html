@@ -221,6 +221,35 @@
   #paneMt .send { width:100%; height:48px; border:none; border-radius:12px; background:var(--accent); color:#fff; font:inherit; font-size:16px; font-weight:700; cursor:pointer; }
   #paneMt .send:disabled { background:#c9c9ce; cursor:default; }
   #paneMt .sum { font-size:13px; color:#55555a; text-align:center; margin-bottom:6px; }
+
+  /* ⚙️ manage lists tab (Owner / Admin) */
+  #paneMg .mgsub { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin:0 0 10px; padding-bottom:2px; }
+  #paneMg .mgsub::-webkit-scrollbar { display:none; }
+  #paneMg .mgsub button { flex:none; border:1.5px solid var(--line); background:#fff; border-radius:20px; padding:6px 12px; font:inherit;
+                          font-size:13.5px; cursor:pointer; white-space:nowrap; color:var(--text); }
+  #paneMg .mgsub button.on { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700; }
+  #paneMg .mgsub button i { font-style:normal; color:#f0a500; margin-left:3px; }
+  #paneMg .mgadd { display:flex; gap:6px; margin-bottom:8px; }
+  #paneMg .mgadd input { flex:1; min-width:0; }
+  #paneMg .mgadd button { flex:none; border:none; border-radius:10px; background:var(--accent); color:#fff; font:inherit; font-weight:700; padding:0 14px; cursor:pointer; }
+  #paneMg .mgsearch { margin-bottom:8px; }
+  #paneMg .mrow { display:flex; align-items:center; gap:7px; border:1.5px solid var(--line); border-radius:11px; padding:7px 8px; margin-bottom:6px; background:#fff; }
+  #paneMg .mrow.pick { border-color:var(--no); background:#fff6f5; }
+  #paneMg .mrow.new { border-color:var(--ok); background:#f3faf5; }
+  #paneMg .mrow.edit { border-color:var(--accent); }
+  #paneMg .mrow input[type=checkbox] { width:20px; height:20px; accent-color:var(--no); flex:none; margin:0; }
+  #paneMg .mrow .num { flex:none; min-width:24px; color:var(--muted); font-size:12.5px; text-align:right; }
+  #paneMg .mrow .t { flex:1; min-width:0; font-size:14.5px; line-height:1.5; word-break:break-word; }
+  #paneMg .mrow .t input { width:100%; padding:6px 8px; }
+  #paneMg .mv { display:flex; flex-direction:column; gap:2px; flex:none; }
+  #paneMg .mv button, #paneMg .ib { border:1px solid var(--line); background:#fff; border-radius:7px; font-size:11px; line-height:16px; padding:0 6px;
+                                    cursor:pointer; color:var(--text); }
+  #paneMg .mv button:disabled { opacity:.3; cursor:default; }
+  #paneMg .ib { font-size:14px; line-height:26px; padding:0 8px; flex:none; }
+  #paneMg .mgnote { background:#fff8e1; border:1px solid #f0d27a; border-radius:10px; padding:9px 10px; font-size:13px; line-height:1.55; margin-bottom:8px; }
+  #paneMg .mgsum { text-align:center; font-size:13px; color:var(--muted); margin-bottom:6px; }
+  #paneMg .mgsum b { color:#b26b00; }
+  #paneMg .empty { text-align:center; color:var(--muted); padding:14px 0; font-size:13.5px; }
 </style>
 </head>
 <body>
@@ -234,6 +263,7 @@
     <button type="button" data-tab="fill" class="on">✍️ បំពេញ</button>
     <button type="button" data-tab="dl">📥 ទាញយក</button>
     <button type="button" data-tab="mt" hidden>📝 កំណត់ហេតុ</button>
+    <button type="button" data-tab="mg" hidden>⚙️ គ្រប់គ្រង</button>
   </div>
 </div>
 <div id="paneFill" class="pane">
@@ -405,6 +435,21 @@
 </div>
 <div class="foot"><div class="in"><div class="sum" id="mt_sum"></div><button class="send" id="mt_send">📤 បង្កើត Word + PDF / Make the minutes</button></div></div>
 </div>
+<div id="paneMg" class="pane" hidden>
+<div class="wrap">
+  <div class="mgsub" id="mg_sub"></div>
+  <div class="box">
+    <div class="mgnote" id="mg_note" hidden></div>
+    <div class="mgadd"><input id="mg_new" placeholder="វាយឈ្មោះថ្មី / New item…" autocomplete="off"><button type="button" id="mg_add">＋ បន្ថែម</button></div>
+    <input class="mgsearch" id="mg_q" type="search" placeholder="🔎 ស្វែងរក / Search…" autocomplete="off">
+    <div class="seltools" id="mg_tools"></div>
+    <div id="mg_list"></div>
+    <div class="note">✏️ កែឈ្មោះ · ▲▼ ប្តូរលំដាប់ (លំដាប់នេះប្រើក្នុង Drop list) · ☑ ជ្រើសលុបច្រើន។ កែឲ្យរួចសិន ទើបចុច 💾 តែម្តង – Telegram បិទ Mini App ពេលរក្សាទុក។<br>
+    Edit everything first, then tap 💾 once – Telegram closes the Mini App when it saves. Reports already sent do not change.</div>
+  </div>
+</div>
+<div class="foot"><div class="in"><div class="mgsum" id="mg_sum"></div><button class="send" id="mg_save" disabled>💾 រក្សាទុក / Save to Bot</button></div></div>
+</div>
 <script>
 const tg = window.Telegram && window.Telegram.WebApp;
 // Opened from a keyboard button (✍️) Telegram gives no initData – only sendData – so check the platform instead
@@ -573,9 +618,13 @@ function loadMonthUI() { renderBanners(); renderAll(); }
 
 // ---------- 💾 Save: changes stay in memory until Save (this device + Telegram cloud) or Submit ----------
 let UNSAVED = false;
+function closeGuard() {
+  const on = UNSAVED || !!(window.mgDirty && window.mgDirty());
+  try { if (IN_TG) on ? tg.enableClosingConfirmation() : tg.disableClosingConfirmation(); } catch (e) {}
+}
 function setUnsaved(on) {
   UNSAVED = on;
-  try { if (IN_TG) on ? tg.enableClosingConfirmation() : tg.disableClosingConfirmation(); } catch (e) {}
+  closeGuard();
   const b = $("saveBtn");
   if (b) { b.disabled = !on; b.textContent = on ? "💾 Save" : "💾 ✓"; b.title = on ? "រក្សាទុក / Save" : "បានរក្សាទុក / Saved"; }
 }
@@ -1084,6 +1133,7 @@ $("wMax").onclick = () => { isBig() ? shrink() : enlarge(); setTimeout(winIcons,
 $("wMin").onclick = () => { shrink(); setTimeout(winIcons, 400); };
 $("wClose").onclick = async () => {    // submitted or saved -> closes at once; otherwise Save / Don't save / Cancel
   if (S && !(await leaveOk())) return;
+  if (window.mgLeaveOk && !(await window.mgLeaveOk())) return;
   try { if (IN_TG) tg.disableClosingConfirmation(); } catch (e) {}
   if (IN_TG && tg.close) tg.close(); else window.close();
 };
@@ -1114,6 +1164,7 @@ winIcons();
       for (const [k, f] of [["name", "n"], ["pos", "q"], ["dept", "e"]]) if (Array.isArray(d[f])) LISTS[k] = d[f];
       IS_ADMIN = d.a === 1;            // the bot tells the form who may add companies
       if (IS_ADMIN) EXTRA = store.get(`hq_mr_comp_x_${uid}`) || [];
+      if (window.mgInit) window.mgInit(d);   // ⚙️ tab: Owner / Admin manage the lists
     } catch (e) {}
   }
   loadMonth(m);
@@ -1373,8 +1424,9 @@ $("send").onclick = async () => {
   const P = new URLSearchParams(location.search);
   const TITLES = { fill: ["🗓 របាយការណ៍បិទបញ្ជីប្រចាំខែ", "Monthly Close Report"],
                    dl: ["📥 ទាញយករបាយការណ៍ប្រចាំខែ", "Download monthly reports – filter"],
-                   mt: ["📝 សង្ខេបរបាយការណ៍ប្រជុំបិទបញ្ជី", "Meeting minutes – monthly / yearly close"] };
-  const PANES = { fill: "paneFill", dl: "paneDl", mt: "paneMt" };
+                   mt: ["📝 សង្ខេបរបាយការណ៍ប្រជុំបិទបញ្ជី", "Meeting minutes – monthly / yearly close"],
+                   mg: ["⚙️ គ្រប់គ្រងបញ្ជី", "Manage lists – Owner / Admin only"] };
+  const PANES = { fill: "paneFill", dl: "paneDl", mt: "paneMt", mg: "paneMg" };
   const btns = [...document.querySelectorAll("#tabs button")];
   const mtBtn = btns.find(b => b.dataset.tab === "mt");
   mtBtn.hidden = !P.get("mt");                       // 📝 minutes: Owner / Admin only (the bot adds mt=…)
@@ -1388,7 +1440,153 @@ $("send").onclick = async () => {
     try { tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged(); } catch (e) {}
   }
   for (const b of btns) b.onclick = () => show(b.dataset.tab);
+  window.showTab = show;
   show(P.get("tab") || "fill");
+})();
+
+// ===================== ⚙️ manage lists tab (Owner / Admin) =====================
+(function () {
+  const $m = id => document.getElementById("mg_" + id);
+  const KINDS = [["l", "📋 ការងារ", 40], ["k", "🏢 ក្រុមហ៊ុន", 40], ["n", "👤 ឈ្មោះ", 300], ["q", "💼 តួនាទី", 300], ["e", "🗂 ផ្នែក", 300]];
+  const LIMIT = Object.fromEntries(KINDS.map(k => [k[0], k[2]]));
+  let L = {}, ORIG = {}, HAVE = {}, cur = "l", MSEL = null, editing = null, fresh = new Set(), ready = false;
+  const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+  const changed = () => KINDS.map(k => k[0]).filter(k => HAVE[k] && !same(L[k], ORIG[k]));
+  const low = s => String(s).toLowerCase();
+  function nChanges(k) {
+    const a = ORIG[k], b = L[k], n = b.filter(x => !a.includes(x)).length + a.filter(x => !b.includes(x)).length;
+    return n || (same(a, b) ? 0 : 1);
+  }
+  window.mgDirty = () => ready && changed().length > 0;
+  window.mgInit = d => {
+    if (d.a !== 1) return;
+    const hasL = Array.isArray(d.l), hasK = Array.isArray(d.k);
+    const src = { l: hasL ? d.l : null, k: hasK ? d.k : null, n: hasL ? d.n || [] : null, q: hasL ? d.q || [] : null, e: hasL ? d.e || [] : null };
+    for (const [k] of KINDS) { HAVE[k] = !!src[k]; L[k] = [...(src[k] || [])]; ORIG[k] = [...L[k]]; }
+    ready = true;
+    const b = document.querySelector('#tabs [data-tab="mg"]'); b.hidden = false;
+    if (new URLSearchParams(location.search).get("tab") === "mg" && window.showTab) window.showTab("mg");
+    render();
+  };
+  function after() { if (typeof closeGuard === "function") closeGuard(); render(); }
+  function render() {
+    // list chips
+    const sub = $m("sub"); sub.innerHTML = "";
+    for (const [k, label] of KINDS) {
+      const b = document.createElement("button"); b.type = "button"; b.className = k === cur ? "on" : "";
+      b.innerHTML = `${label} (${KN(L[k].length)})` + (HAVE[k] && !same(L[k], ORIG[k]) ? "<i>●</i>" : "");
+      b.onclick = () => { if (cur === k) return; cur = k; MSEL = null; editing = null; $m("q").value = ""; render(); };
+      sub.appendChild(b);
+    }
+    const ok = HAVE[cur];
+    $m("note").hidden = ok;
+    if (!ok) $m("note").innerHTML = "⚠️ បញ្ជីនេះមិនបានមកជាមួយ Link (ទិន្នន័យវែងពេក)។ សូមបើក Mini App ម្តងទៀត ឬប្រើ /tasklist · /companies ក្នុង Bot។<br>This list did not come with the link – open again, or use /tasklist · /companies.";
+    for (const id of ["new", "add", "q"]) $m(id).disabled = !ok;
+    // select tools
+    const tools = $m("tools"); tools.innerHTML = "";
+    const tb = (txt, cls, fn, dis) => { const b = document.createElement("button"); b.type = "button"; b.textContent = txt; if (cls) b.className = cls;
+      b.disabled = !!dis; b.onclick = fn; tools.appendChild(b); };
+    const q = low($m("q").value.trim());
+    const items = L[cur].map((x, i) => [x, i]).filter(([x]) => !q || low(x).includes(q));
+    if (ok && L[cur].length) {
+      if (!MSEL) tb("☑ ជ្រើស / Select", "", () => { MSEL = new Set(); editing = null; render(); });
+      else {
+        const all = items.length && items.every(([x]) => MSEL.has(x));
+        tb(all ? "☐ ដោះទាំងអស់ / None" : "☑ ទាំងអស់ / All", all ? "on" : "", () => { MSEL = all ? new Set() : new Set(items.map(([x]) => x)); render(); });
+        tb(`🗑 លុប / Delete (${KN(MSEL.size)})`, "del2", async () => {
+          if (!(await ask(`លុប ${KN(MSEL.size)} ចេញពីបញ្ជី? / Remove ${MSEL.size} from the list?`))) return;
+          L[cur] = L[cur].filter(x => !MSEL.has(x)); MSEL = null; toast("🗑 បានលុប · ចុច 💾 ដើម្បីរក្សាទុក / Removed – tap 💾 to save"); after();
+        }, !MSEL.size);
+        tb("✕ បោះបង់", "", () => { MSEL = null; render(); });
+      }
+    }
+    // rows
+    const box = $m("list"); box.innerHTML = "";
+    if (!items.length) box.innerHTML = `<div class="empty">${q ? "🔎 រកមិនឃើញ / Not found" : "— ទទេ / Empty —"}</div>`;
+    for (const [x, i] of items) {
+      const row = document.createElement("div"); row.className = "mrow" + (MSEL && MSEL.has(x) ? " pick" : "") + (fresh.has(cur + "\n" + x) ? " new" : "");
+      if (MSEL) {
+        const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = MSEL.has(x);
+        cb.onchange = () => { cb.checked ? MSEL.add(x) : MSEL.delete(x); render(); };
+        row.appendChild(cb); row.onclick = e => { if (e.target !== cb) { cb.checked = !cb.checked; cb.onchange(); } };
+      }
+      const num = document.createElement("span"); num.className = "num"; num.textContent = KN(i + 1); row.appendChild(num);
+      const t = document.createElement("div"); t.className = "t"; row.appendChild(t);
+      if (editing === i && !MSEL) {
+        row.classList.add("edit");
+        const inp = document.createElement("input"); inp.value = x; t.appendChild(inp);
+        const okb = document.createElement("button"); okb.type = "button"; okb.className = "ib"; okb.textContent = "✔";
+        const no = document.createElement("button"); no.type = "button"; no.className = "ib"; no.textContent = "✕";
+        const done = () => {
+          const v = clean(inp.value);
+          if (!v) return toast("⚠️ ឈ្មោះទទេ / Empty name");
+          if (v !== x && L[cur].some((y, j) => j !== i && low(y) === low(v))) return toast("⚠️ មានរួចហើយ / Already in the list");
+          L[cur][i] = v; editing = null; if (v !== x) { fresh.add(cur + "\n" + v); toast("✏️ បានកែ · ចុច 💾 ដើម្បីរក្សាទុក / Renamed – tap 💾 to save"); }
+          after();
+        };
+        okb.onclick = done; no.onclick = () => { editing = null; render(); };
+        inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); done(); } if (e.key === "Escape") no.onclick(); };
+        row.append(okb, no); box.appendChild(row); setTimeout(() => inp.focus(), 0); continue;
+      }
+      t.textContent = x;
+      if (!MSEL) {
+        const mv = document.createElement("div"); mv.className = "mv";
+        for (const [sym, step] of [["▲", -1], ["▼", 1]]) {
+          const b = document.createElement("button"); b.type = "button"; b.textContent = sym;
+          b.disabled = !!q || i + step < 0 || i + step >= L[cur].length;
+          b.title = q ? "បិទការស្វែងរកសិន / Clear the search first" : "";
+          b.onclick = () => { const a = L[cur]; [a[i], a[i + step]] = [a[i + step], a[i]]; editing = null; after(); };
+          mv.appendChild(b);
+        }
+        const ed = document.createElement("button"); ed.type = "button"; ed.className = "ib"; ed.textContent = "✏️";
+        ed.onclick = () => { editing = i; render(); };
+        row.append(mv, ed);
+      }
+      box.appendChild(row);
+    }
+    // footer
+    const ch = changed(), n = ch.reduce((a, k) => a + nChanges(k), 0);
+    $m("sum").innerHTML = ch.length ? `✏️ ការកែប្រែ <b>${KN(n)}</b> មិនទាន់រក្សាទុក · ${ch.map(k => KINDS.find(x => x[0] === k)[1]).join(" · ")}`
+                                    : "✅ គ្មានការកែប្រែ / No changes";
+    $m("save").disabled = !ch.length;
+  }
+  const clean = v => String(v || "").replace(cur === "k" ? /,/g : /$^/, " ").replace(/\s+/g, " ").trim().slice(0, cur === "k" ? 60 : 200);
+  function add() {
+    const v = clean($m("new").value);
+    if (!v || !HAVE[cur]) return;
+    if (L[cur].some(y => low(y) === low(v))) return toast("⚠️ មានរួចហើយ / Already in the list");
+    if (L[cur].length >= LIMIT[cur]) return toast(`⚠️ យ៉ាងច្រើន ${KN(LIMIT[cur])} / At most ${LIMIT[cur]}`);
+    L[cur].push(v); fresh.add(cur + "\n" + v); $m("new").value = ""; $m("q").value = "";
+    toast("➕ បានបន្ថែម · ចុច 💾 ដើម្បីរក្សាទុក / Added – tap 💾 to save"); after();
+    const rows = $m("list").querySelectorAll(".mrow"); if (rows.length) rows[rows.length - 1].scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+  $m("add").onclick = add;
+  $m("new").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); add(); } };
+  $m("q").oninput = () => { editing = null; render(); };
+  async function saveLists() {
+    const ch = changed(); if (!ch.length) return true;
+    if (typeof UNSAVED !== "undefined" && UNSAVED && typeof doSave === "function") await doSave(true);   // keep the ✍️ form too
+    const obj = {}; for (const k of ch) obj[k] = L[k];
+    const str = (await pack(obj)).replace(/^MR/, "MG");
+    if (str.length > 4096) { toast("⚠️ បញ្ជីវែងពេក – សូមរក្សាទុកម្តងមួយបញ្ជី / Too long – save one list at a time"); return false; }
+    if (!IN_TG) { toast("⚠️ សូមបើកពី Telegram / Open it from Telegram"); console.log("MG", obj); return false; }
+    try { tg.disableClosingConfirmation(); } catch (e) {}
+    tg.sendData(str);
+    return true;
+  }
+  $m("save").onclick = async () => {
+    const ch = changed(); if (!ch.length) return;
+    if (!(await ask(`រក្សាទុក ${ch.map(k => KINDS.find(x => x[0] === k)[1]).join(" · ")}? Mini App នឹងបិទ។ / Save? The Mini App will close.`))) return;
+    await saveLists();
+  };
+  window.mgLeaveOk = async () => {
+    if (!window.mgDirty()) return true;
+    const a = await ask3("⚙️ ការកែប្រែបញ្ជីមិនទាន់រក្សាទុក។ រក្សាទុកមុនចេញ? / The list changes are not saved. Save first?");
+    if (a === "cancel") return false;
+    if (a === "save") return await saveLists() && false;      // sendData closes the Mini App itself
+    for (const [k] of KINDS) L[k] = [...ORIG[k]];
+    return true;
+  };
 })();
 </script>
 </body>
