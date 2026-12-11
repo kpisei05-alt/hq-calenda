@@ -1187,9 +1187,12 @@ function b64json(s) {
   return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0))));
 }
 try { const d = new URLSearchParams(location.search).get("dl"); if (d) D = Object.assign(D, b64json(d)); } catch (e) {}
-const years = [...new Set([...(D.y || []), NY, NY - 1])].sort((a, b) => b - a);
+// every year from 2020 (or the first year with reports) to this year; ✓ = the year has reports
+const HAS = new Set(D.y || []);
+const Y0 = Math.min(2020, ...(D.y || []).filter(Number.isFinite));
+const years = Array.from({ length: NY - Y0 + 1 }, (_, i) => NY - i);
 const monthOpts = KH_MONTHS.map((n, i) => `<option value="${i + 1}">ខែ${n} (${String(i + 1).padStart(2, "0")})</option>`).join("");
-const yearOpts = years.map(y => `<option value="${y}">ឆ្នាំ${KN(y)} · ${y}</option>`).join("");
+const yearOpts = years.map(y => `<option value="${y}">ឆ្នាំ${KN(y)} · ${y}${HAS.has(y) ? " ✓" : ""}</option>`).join("");
 for (const id of ["mM", "fM", "tM"]) $(id).innerHTML = monthOpts;
 for (const id of ["mY", "yY", "fY", "tY"]) $(id).innerHTML = yearOpts;
 $("mM").value = NM; $("mY").value = NY; $("yY").value = NY;
