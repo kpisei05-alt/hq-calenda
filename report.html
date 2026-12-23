@@ -250,6 +250,74 @@
   #paneMg .mgsum { text-align:center; font-size:13px; color:var(--muted); margin-bottom:6px; }
   #paneMg .mgsum b { color:#b26b00; }
   #paneMg .empty { text-align:center; color:var(--muted); padding:14px 0; font-size:13.5px; }
+  /* ===== 🧭 how-it-works guide (green, like an accounting app's start guide) ===== */
+  .gd { --g:#17803d; --g2:#0f6b31; --gs:#e9f6ee; --gl:#cfe9d8; max-width:1120px; margin:12px auto 0; padding:0 12px; }
+  .gd-card { background:#fff; border-radius:16px; box-shadow:0 1px 3px rgba(0,0,0,.07); padding:16px 18px 14px; border:1px solid #eef0ee; }
+  .gd-head { display:flex; align-items:flex-start; gap:10px; }
+  .gd-head h3 { margin:0; font-size:17px; color:#1d1d1f; line-height:1.5; }
+  .gd-head p { margin:2px 0 0; font-size:13px; color:#6b6b70; line-height:1.55; }
+  .gd-head .sp { flex:1; }
+  .gd-hide { border:none; background:none; color:var(--g); font:inherit; font-size:13.5px; font-weight:700; cursor:pointer; white-space:nowrap; padding:4px 2px; }
+  .gd-tabs { display:flex; gap:6px; margin:14px 0 0; overflow-x:auto; scrollbar-width:none; }
+  .gd-tabs::-webkit-scrollbar { display:none; }
+  .gd-tab { display:flex; align-items:center; gap:9px; border:1px solid transparent; border-bottom:none; background:none; font:inherit; cursor:pointer;
+            padding:9px 14px 10px; border-radius:12px 12px 0 0; text-align:left; color:#55555a; flex:0 0 auto; position:relative; }
+  .gd-tab .ic { width:34px; height:34px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:17px; background:#f1f2f1; flex:none; }
+  .gd-tab small { display:block; font-size:11.5px; color:#8a8a8f; line-height:1.35; }
+  .gd-tab b { display:block; font-size:14.5px; line-height:1.4; color:#2b2b2e; }
+  .gd-tab.on { background:#fff; border-color:#e3e8e4; border-top:3px solid var(--g); padding-top:7px; margin-bottom:-1px; z-index:1; }
+  .gd-tab.on .ic { background:var(--g); color:#fff; }
+  .gd-tab.on b { color:var(--g2); }
+  .gd-arrow { align-self:center; color:#b9bcb9; font-size:15px; flex:0 0 auto; }
+  .gd-body { border:1px solid #e3e8e4; border-radius:0 12px 12px 12px; padding:14px 16px 16px; background:#fafcfa; }
+  .gd-intro { display:flex; gap:10px; align-items:flex-start; font-size:13.5px; color:#3a3a3e; line-height:1.6; margin-bottom:12px; }
+  .gd-intro b { color:var(--g2); }
+  .gd-intro .sp { flex:1; }
+  .gd-open { border:none; background:none; color:var(--g); font:inherit; font-size:13.5px; font-weight:700; cursor:pointer; white-space:nowrap; }
+  .gd-flow { display:grid; column-gap:34px; row-gap:26px; align-items:start; }
+  .gd-step, .gd-sub { position:relative; background:#fff; border:1px solid #e6e9e6; border-radius:12px; padding:12px 13px 12px; cursor:pointer;
+                      text-align:left; font:inherit; color:inherit; transition:box-shadow .15s, border-color .15s, transform .15s; }
+  .gd-step:hover, .gd-sub:hover { border-color:var(--gl); box-shadow:0 4px 14px rgba(23,128,61,.12); transform:translateY(-1px); }
+  .gd-step .no { position:absolute; top:-11px; left:12px; display:flex; gap:5px; align-items:center; }
+  .gd-step .no span { min-width:22px; height:22px; border-radius:11px; background:#fff; border:1px solid #d9dcd9; font-size:11.5px; font-weight:700;
+                      display:flex; align-items:center; justify-content:center; color:#55555a; padding:0 6px; }
+  .gd-step .no .opt { font-size:10px; letter-spacing:.4px; color:#6b6b70; font-weight:700; }
+  .gd-step .ti, .gd-sub .ti { width:36px; height:36px; border-radius:9px; background:var(--gs); display:flex; align-items:center; justify-content:center; font-size:18px; margin:4px 0 8px; }
+  .gd-sub .ti { width:30px; height:30px; font-size:15px; margin:4px 0 6px; }
+  .gd-step .nm, .gd-sub .nm { display:block; font-weight:700; font-size:14.5px; color:#1d1d1f; line-height:1.45; }
+  .gd-step .nm small, .gd-sub .nm small { font-weight:600; font-size:10.5px; color:var(--g); margin-left:4px; letter-spacing:.3px; }
+  .gd-step .ds, .gd-sub .ds { display:block; font-size:12.5px; color:#6b6b70; line-height:1.5; margin-top:2px; }
+  .gd-step:not(.last)::after { content:"→"; position:absolute; right:-27px; top:50%; transform:translateY(-50%); color:var(--g); font-size:17px; font-weight:700; }
+  .gd-sub { background:#fff; }
+  .gd-sub .q { display:block; font-size:12px; font-weight:700; color:var(--g); margin-bottom:2px; }
+  .gd-sub::before { content:""; position:absolute; left:50%; top:-27px; height:26px; border-left:2px solid var(--gl); }
+  .gd-flash { animation:gdflash 1.8s ease; border-radius:12px; }
+  @keyframes gdflash { 0%,60% { box-shadow:0 0 0 3px #17803d, 0 0 0 7px rgba(23,128,61,.18); } 100% { box-shadow:none; } }
+  .gd-mini { display:flex; justify-content:flex-end; }
+  .gd-mini button { border:1px solid #d9e6dd; background:#fff; color:#17803d; font:inherit; font-size:13px; font-weight:700; border-radius:20px; padding:6px 14px; cursor:pointer; box-shadow:0 1px 2px rgba(0,0,0,.05); }
+  @media (max-width: 760px) {
+    .gd { padding:0 12px; max-width:560px; }
+    .gd-card { padding:14px 13px 12px; }
+    .gd-tab { padding:8px 10px 9px; }
+    .gd-tab .ic { width:30px; height:30px; font-size:15px; }
+    .gd-arrow { display:none; }
+    .gd-body { padding:12px; border-radius:0 12px 12px 12px; }
+    .gd-flow { grid-template-columns:1fr !important; row-gap:22px; }
+    .gd-step, .gd-sub { grid-column:auto !important; grid-row:auto !important; }
+    .gd-step:not(.last)::after { content:"↓"; right:auto; left:50%; top:auto; bottom:-21px; transform:translateX(-50%); }
+    .gd-step.hassub::after { display:none; }
+    .gd-sub { margin-left:22px; }
+    .gd-sub::before { left:-13px; top:-12px; height:calc(50% + 12px); border-left:2px solid var(--gl); border-bottom:2px solid var(--gl); width:11px; border-bottom-left-radius:6px; }
+    .gd-sub.last-in-step::after { content:"↓"; position:absolute; left:calc(50% - 11px); bottom:-21px; color:var(--g); font-size:17px; font-weight:700; }
+    .gd-intro { flex-wrap:wrap; }
+    /* compact cards on a phone: icon on the left, text on the right */
+    .gd-step, .gd-sub { display:grid; grid-template-columns:40px 1fr; column-gap:11px; align-items:center; padding:14px 12px 11px; }
+    .gd-step .ti, .gd-sub .ti { margin:0; grid-column:1; }
+    .gd-step .ti { grid-row:1 / 3; }
+    .gd-sub .q { grid-column:1 / -1; margin-bottom:4px; }
+    .gd-sub .ti { grid-row:2 / 4; }
+    .gd-step .nm, .gd-step .ds, .gd-sub .nm, .gd-sub .ds { grid-column:2; margin:0; }
+  }
 </style>
 </head>
 <body>
@@ -266,6 +334,7 @@
     <button type="button" data-tab="mg" hidden>⚙️ គ្រប់គ្រង</button>
   </div>
 </div>
+<div class="gd" id="guide"></div>
 <div id="paneFill" class="pane">
 <div class="wrap">
   <div id="banners"></div>
@@ -482,7 +551,7 @@ function addAllTasks(row) {           // 📋 All Tasks: one row for every task 
   toast(`📋 បានបង្កើត ${KN(rows.length)} ការងារ / Added ${rows.length} tasks`);
 }
 let TASKS = DEFAULT_TASKS, MINE = [];
-const LIMIT = 4000;                     // Telegram sendData: at most 4096 bytes
+const LIMIT = window.HQ_USER ? 400000 : 4000;   // Telegram sendData: at most 4096 bytes (the web app has no such limit)
 const KN = s => String(s).replace(/[0-9]/g, d => "០១២៣៤៥៦៧៨៩"[d]);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -584,6 +653,9 @@ function lastMonth() { const d = new Date(); const y = d.getMonth() ? d.getFullY
   return `${y}-${String(d.getMonth() || 12).padStart(2, "0")}`; }      // local date (not UTC)
 
 async function loadMonth(m) {
+  if (window.HQ_USER && S && serverMonth !== m) {         // web app: the server has every month – open that month
+    location.href = "/app?m=" + m; return new Promise(() => {});
+  }
   let draft = store.get(draftKey(m));
   banners = [];
   if (!(draft && draft.dirty)) {          // 💾 saved on another phone / computer (Telegram cloud)
@@ -1158,6 +1230,7 @@ winIcons();
       const d = await unpack(hash);
       profile = d.p || {}; if (d.m) m = d.m;
       if (d.r) { server = d.r; serverMonth = d.m; }
+      if (window.HQ_USER) serverMonth = d.m;       // web app: this page holds month d.m
       if (Array.isArray(d.l)) { TASKS = d.l; store.set("hq_mr_list", d.l); }
       if (Array.isArray(d.y)) { MINE = d.y; store.set(`hq_mr_mine_${uid}`, d.y); }
       if (Array.isArray(d.k) && d.k.length) { COMPANIES = d.k; store.set("hq_mr_comp", d.k); }
@@ -1398,7 +1471,8 @@ $("send").onclick = async () => {
       solutions: S.sols.map(s => ({ dept: s.dept, items: lines(s.items) })),
       follow: S.follow.map(f => ({ id: f.id, t: f.t, from: f.from, done: !!f.done })), city: S.city, signed: S.signed, prepared: S.prepared };
     const b = await pack(body), sid = Math.random().toString(36).slice(2, 10), parts = [];
-    for (let i = 0; i < b.length; i += 3800) parts.push(b.slice(i, i + 3800));
+    const CH = window.HQ_USER ? 1e6 : 3800;          // web app: the whole minutes at once
+    for (let i = 0; i < b.length; i += CH) parts.push(b.slice(i, i + CH));
     pend = { sid, parts, next: 1 };
   }
   const i = pend.next, n = pend.parts.length;
@@ -1571,7 +1645,7 @@ $("send").onclick = async () => {
     if (typeof UNSAVED !== "undefined" && UNSAVED && typeof doSave === "function") await doSave(true);   // keep the ✍️ form too
     const obj = {}; for (const k of ch) obj[k] = L[k];
     const str = (await pack(obj)).replace(/^MR/, "MG");
-    if (str.length > 4096) { toast("⚠️ បញ្ជីវែងពេក – សូមរក្សាទុកម្តងមួយបញ្ជី / Too long – save one list at a time"); return false; }
+    if (str.length > (window.HQ_USER ? 400000 : 4096)) { toast("⚠️ បញ្ជីវែងពេក – សូមរក្សាទុកម្តងមួយបញ្ជី / Too long – save one list at a time"); return false; }
     if (!IN_TG) { toast("⚠️ សូមបើកពី Telegram / Open it from Telegram"); console.log("MG", obj); return false; }
     try { tg.disableClosingConfirmation(); } catch (e) {}
     tg.sendData(str);
@@ -1590,6 +1664,177 @@ $("send").onclick = async () => {
     for (const [k] of KINDS) L[k] = [...ORIG[k]];
     return true;
   };
+})();
+
+// ===================== 🧭 how-it-works guide (top of the page, Hide guide) =====================
+(function () {
+  const box = document.getElementById("guide");
+  if (!box) return;
+  const WEB = !!window.HQ_USER;
+  const KEY = "hq_guide_v1";
+  const st = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+  const tabBtn = t => document.querySelector(`#tabs [data-tab="${t}"]`);
+  const isAdmin = () => !!((tabBtn("mg") && !tabBtn("mg").hidden) || (tabBtn("mt") && !tabBtn("mt").hidden));
+  const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+  function tabs() {
+    const admin = isAdmin();
+    const T = [
+      { id: "fill", ic: "✍️", sm: "បុគ្គលិក · Staff", ti: "បំពេញ & បញ្ជូន", page: "fill",
+        intro: ["បំពេញ & បញ្ជូន", "ជ្រើសខែ បំពេញព័ត៌មាន ការងារ និងបញ្ហា រួចបញ្ជូន។ បញ្ជូនមួយផ្នែកបាន ហើយមកកែ ឬបន្ថែមពេលក្រោយបាន។",
+                 "Choose the month, fill in your tasks, then submit. You can send part now and edit later."],
+        open: "បើកផ្ទាំងបំពេញ / Open",
+        steps: [
+          { ic: "📅", nm: "ខែ", cd: "MONTH", ds: "ជ្រើសខែរបាយការណ៍", go: ["fill", "#mfield"] },
+          { ic: "👤", nm: "ព័ត៌មាន", cd: "STAFF", ds: "ឈ្មោះ តួនាទី ផ្នែក ក្រុមហ៊ុន", go: ["fill", "#cb_name"] },
+          { ic: "📋", nm: "ការងារ", cd: "TASKS", ds: "បន្ថែមការងារ + ស្ថានភាព", go: ["fill", "#addTask"],
+            sub: { q: "មិនទាន់រួច? · Not finished?", ic: "💾", nm: "រក្សាទុក", cd: "SAVE", ds: "ទុកសិន មិនទាន់ផ្ញើ", go: ["fill", "#saveBtn"] } },
+          { ic: "⚠️", nm: "បញ្ហា & ផែនការ", opt: 1, ds: "បញ្ហាប្រឈម និងផែនការខែក្រោយ", go: ["fill", "#probs"] },
+          { ic: "📤", nm: "បញ្ជូន", cd: "SUBMIT", ds: "ផ្ញើរបាយការណ៍ទៅ Admin", go: ["fill", "#send"],
+            sub: { q: "ចង់កែអ្វីដែលបានបញ្ជូន? · Edit?", ic: "🔎", nm: "ស្វែងរក & កែ", cd: "EDIT", ds: "ការងារដែលបានបញ្ជូនរួច", go: ["fill", "#sentbox"],
+                   empty: "ខែនេះមិនទាន់មានការងារបានបញ្ជូនទេ / Nothing sent for this month yet" } },
+        ] },
+      { id: "dl", ic: "📥", sm: "ទាញយក · Download", ti: "ទាញយក File", page: "dl",
+        intro: ["ទាញយក File", WEB ? "ជ្រើសរយៈពេល បុគ្គលិក និង File រួចចុចទាញយក។ File ទាញយកចូលកុំព្យូទ័រ ឬទូរស័ព្ទនេះ។" : "ជ្រើសរយៈពេល បុគ្គលិក និង File រួចចុចទាញយក។ Bot ផ្ញើ File មកក្នុង Chat។",
+                 "Choose the period, the staff and the files, then download."],
+        open: "បើកផ្ទាំងទាញយក / Open",
+        steps: [
+          { ic: "🗓", nm: "រយៈពេល", cd: "PERIOD", ds: "ខែ · ឆ្នាំ · ចន្លោះខែ", go: ["dl", "#dl_kind"] },
+          { ic: "👥", nm: "បុគ្គលិក", cd: "STAFF", ds: admin ? "ទាំងអស់ ឬម្នាក់ៗ" : "របាយការណ៍របស់ខ្ញុំ", go: ["dl", "#dl_staffAdmin|#dl_staffMe"] },
+          { ic: "📁", nm: "ជ្រើស File", cd: "FILES", ds: "Word · Excel · PowerPoint" + (WEB ? " · PDF" : ""), go: ["dl", "#paneDl .files"],
+            sub: { q: "ចង់បង្ហាញក្នុងប្រជុំ? · Presenting?", ic: "📽", nm: "PowerPoint", cd: "PPTX", ds: "ស្លាយសម្រាប់បង្ហាញ", go: ["dl", '#paneDl .files input[value="pptx"]'], check: 1 } },
+          { ic: "⬇️", nm: "ទាញយក", cd: "DOWNLOAD", ds: WEB ? "File ចូលឧបករណ៍នេះ" : "Bot ផ្ញើ File មកក្នុង Chat", go: ["dl", "#dl_go"] },
+        ] },
+    ];
+    if (admin) {
+      T.push({ id: "track", ic: "📊", sm: "Admin · តាមដាន", ti: "តាមដាន & កំណត់ហេតុ", page: "mt",
+        intro: ["តាមដាន & កំណត់ហេតុ", "មើលអ្នកបាន និងមិនទាន់បញ្ជូន ទាញយករបាយការណ៍រួម រួចធ្វើកំណត់ហេតុប្រជុំ។",
+                "See who has sent, download the overall report, then write the meeting minutes."],
+        open: WEB ? "បើកទំព័រ Admin / Open" : "បើកកំណត់ហេតុ / Open",
+        openGo: WEB ? ["url", "/admin"] : ["mt", "#mt_title"],
+        steps: [
+          { ic: "📊", nm: "តាមដាន", cd: "TRACK", ds: "អ្នកបាន / មិនទាន់បញ្ជូន",
+            go: WEB ? ["url", "/admin"] : ["toast", "ចុច 📊 Staff reports ក្នុង Chat របស់ Bot ដើម្បីមើលអ្នកបាន / មិនទាន់បញ្ជូន · Use 📊 Staff reports in the bot chat."],
+            sub: WEB ? { q: "បុគ្គលិកថ្មី? · New staff?", ic: "👥", nm: "បង្កើតគណនី", cd: "USERS", ds: "Username + ពាក្យសម្ងាត់", go: ["url", "/admin#us"] } : null },
+          { ic: "📑", nm: "របាយការណ៍រួម", cd: "OVERALL", ds: "Word៖ Dashboard + បុគ្គលិកទាំងអស់", go: ["overall"] },
+          { ic: "📝", nm: "កំណត់ហេតុប្រជុំ", cd: "MINUTES", ds: "បញ្ហា សំណើ ដំណោះស្រាយ", go: ["mt", "#mt_title"] },
+          { ic: "📄", nm: "Word + PDF", cd: "FILE", ds: "បង្កើតឯកសារកំណត់ហេតុ", go: ["mt", "#mt_send"] },
+        ] });
+      T.push({ id: "lists", ic: "⚙️", sm: "Admin · បញ្ជី", ti: "គ្រប់គ្រងបញ្ជី", page: "mg",
+        intro: ["គ្រប់គ្រងបញ្ជី", "កែបញ្ជីការងារ ក្រុមហ៊ុន ឈ្មោះ តួនាទី និងផ្នែក ដែលបុគ្គលិកជ្រើសក្នុង Drop list។ កែឲ្យរួចសិន ទើបចុច 💾 តែម្តង។",
+                 "Edit the lists staff choose from. Make all changes first, then save once."],
+        open: "បើកផ្ទាំងគ្រប់គ្រង / Open",
+        steps: [
+          { ic: "🗂", nm: "ជ្រើសបញ្ជី", cd: "LIST", ds: "ការងារ · ក្រុមហ៊ុន · ឈ្មោះ · តួនាទី · ផ្នែក", go: ["mg", "#mg_sub"] },
+          { ic: "➕", nm: "បន្ថែម", cd: "ADD", ds: "វាយឈ្មោះថ្មី រួចចុច ＋", go: ["mg", "#mg_new"] },
+          { ic: "✏️", nm: "កែ & រៀប", cd: "EDIT", ds: "✏️ កែឈ្មោះ · ▲▼ ប្តូរលំដាប់", go: ["mg", "#mg_list"],
+            sub: { q: "ចង់លុបច្រើន? · Remove many?", ic: "☑️", nm: "ជ្រើសលុប", cd: "DELETE", ds: "ជ្រើសច្រើន រួចលុបម្តង", go: ["mg", "#mg_tools"] } },
+          { ic: "💾", nm: "រក្សាទុក", cd: "SAVE", ds: "បុគ្គលិកឃើញបញ្ជីថ្មី", go: ["mg", "#mg_save"] },
+        ] });
+    }
+    return T;
+  }
+
+  const PAGE_TO_TAB = { fill: "fill", dl: "dl", mt: "track", mg: "lists" };
+  let cur = st.tab || "fill";
+
+  function flash(el) {
+    if (!el) return;
+    const topH = (document.querySelector(".top") || {}).offsetHeight || 0;
+    const y = el.getBoundingClientRect().top + window.scrollY - topH - 14;
+    window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+    el.classList.remove("gd-flash"); void el.offsetWidth; el.classList.add("gd-flash");
+    setTimeout(() => el.classList.remove("gd-flash"), 1900);
+  }
+  function pick(sel) {
+    for (const s of sel.split("|")) {
+      const el = document.querySelector(s);
+      if (el && !el.hidden && el.offsetParent !== null) return el;
+    }
+    return null;
+  }
+  function go(g, item) {
+    const kind = g[0];
+    if (kind === "url") { location.href = g[1]; return; }
+    if (kind === "toast") { toast(g[1]); return; }
+    if (kind === "overall") {
+      window.showTab("dl");
+      setTimeout(() => {
+        const s = document.getElementById("dl_staff");
+        if (s && !document.getElementById("dl_staffAdmin").hidden) { s.value = "all"; s.dispatchEvent(new Event("change")); }
+        const ov = document.querySelector('#paneDl .files input[value="overall"]');
+        if (ov && !ov.checked) { ov.checked = true; ov.dispatchEvent(new Event("change")); }
+        flash(document.getElementById("dl_fOverall"));
+      }, 60);
+      return;
+    }
+    const b = tabBtn(kind);
+    if (!b || b.hidden) { toast("ផ្ទាំងនេះមិនទាន់បើកសម្រាប់អ្នក / This tab is not open for you"); return; }
+    window.showTab(kind);
+    setTimeout(() => {
+      const el = g[1] ? pick(g[1]) : null;
+      if (!el) { if (item && item.empty) toast(item.empty); return; }
+      if (item && item.check && el.type === "checkbox") {
+        if (!el.checked) { el.checked = true; el.dispatchEvent(new Event("change")); }
+        flash(el.closest("label") || el); return;
+      }
+      flash(el);
+    }, 60);
+  }
+
+  function card(it, i, n, isSub, stepHasSub, stepIsLast) {
+    const cls = isSub ? "gd-sub" + (stepIsLast ? "" : " last-in-step") : "gd-step" + (i === n - 1 ? " last" : "") + (stepHasSub ? " hassub" : "");
+    const pos = `grid-column:${i + 1};grid-row:${isSub ? 2 : 1}`;
+    const no = isSub ? `<span class="q">${esc(it.q)}</span>` : `<span class="no"><span>${i + 1}</span>${it.opt ? '<span class="opt">OPTIONAL</span>' : ""}</span>`;
+    return `<button type="button" class="${cls}" style="${pos}" data-i="${i}" data-s="${isSub ? 1 : 0}">${no}
+      <span class="ti">${it.ic}</span><span class="nm">${esc(it.nm)}${it.cd ? `<small>${esc(it.cd)}</small>` : ""}</span><span class="ds">${esc(it.ds)}</span></button>`;
+  }
+
+  function render() {
+    const T = tabs();
+    if (!T.find(t => t.id === cur)) cur = "fill";
+    if (st.hidden) {
+      box.innerHTML = `<div class="gd-mini"><button type="button" id="gdShow">❓ របៀបប្រើ / How it works ⌄</button></div>`;
+      document.getElementById("gdShow").onclick = () => { st.hidden = false; save(); render(); };
+      return;
+    }
+    const t = T.find(x => x.id === cur);
+    const n = t.steps.length;
+    let flow = "";
+    t.steps.forEach((s, i) => {
+      flow += card(s, i, n, false, !!s.sub, i === n - 1);
+      if (s.sub) flow += card(s.sub, i, n, true, false, i === n - 1);
+    });
+    box.innerHTML = `<div class="gd-card">
+      <div class="gd-head"><div><h3>🧭 របៀបប្រើ · How it works</h3>
+        <p>ចុចលើជំហានណាមួយ ដើម្បីបើកកន្លែងនោះ · Click any step to open it.</p></div>
+        <span class="sp"></span><button type="button" class="gd-hide" id="gdHide">លាក់ / Hide guide ⌃</button></div>
+      <div class="gd-tabs">${T.map((x, k) => `${k ? '<span class="gd-arrow">→</span>' : ""}<button type="button" class="gd-tab${x.id === cur ? " on" : ""}" data-t="${x.id}">
+        <span class="ic">${x.ic}</span><span><small>${k + 1} · ${esc(x.sm)}</small><b>${esc(x.ti)}</b></span></button>`).join("")}</div>
+      <div class="gd-body">
+        <div class="gd-intro"><div><b>${esc(t.intro[0])}៖</b> ${esc(t.intro[1])}<br><span style="color:#8a8a8f">${esc(t.intro[2])}</span></div>
+          <span class="sp"></span><button type="button" class="gd-open" id="gdOpen">${esc(t.open)} →</button></div>
+        <div class="gd-flow" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${flow}</div>
+      </div></div>`;
+    document.getElementById("gdHide").onclick = () => { st.hidden = true; save(); render(); };
+    document.getElementById("gdOpen").onclick = () => go(t.openGo || [t.page]);
+    for (const b of box.querySelectorAll(".gd-tab")) b.onclick = () => { cur = b.dataset.t; st.tab = cur; save(); render(); };
+    for (const b of box.querySelectorAll(".gd-step, .gd-sub")) b.onclick = () => {
+      const s = t.steps[+b.dataset.i], it = b.dataset.s === "1" ? s.sub : s;
+      go(it.go, it);
+    };
+  }
+
+  // follow the page tabs (✍️ 📥 📝 ⚙️)
+  const show0 = window.showTab;
+  if (show0) window.showTab = t => { show0(t); const g = PAGE_TO_TAB[t]; if (g && g !== cur && tabs().find(x => x.id === g)) { cur = g; render(); } };
+  // the Admin tabs appear after the data is read: draw again then
+  const tabsEl = document.getElementById("tabs");
+  if (tabsEl && window.MutationObserver) new MutationObserver(() => render()).observe(tabsEl, { attributes: true, subtree: true, attributeFilter: ["hidden"] });
+  const first = new URLSearchParams(location.search).get("tab");
+  if (first && PAGE_TO_TAB[first]) cur = PAGE_TO_TAB[first];
+  render();
 })();
 </script>
 </body>
