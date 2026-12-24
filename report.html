@@ -249,6 +249,15 @@
   #paneMg .mgnote { background:#fff8e1; border:1px solid #f0d27a; border-radius:10px; padding:9px 10px; font-size:13px; line-height:1.55; margin-bottom:8px; }
   #paneMg .mgsum { text-align:center; font-size:13px; color:var(--muted); margin-bottom:6px; }
   #paneMg .mgsum b { color:#b26b00; }
+  #paneMg .mgpick { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:-2px 0 8px; }
+  #paneMg .mgpick label { display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--muted); }
+  #paneMg .mgpick select { width:100%; padding:7px 8px; border:1.5px solid var(--line); border-radius:10px; font:inherit; font-size:14px; background:#fff; color:var(--text); }
+  #paneMg .mrow .tag { display:flex; flex-wrap:wrap; gap:4px; margin-top:3px; }
+  #paneMg .mrow .tag span { font-size:12px; background:var(--soft); color:var(--accent); border-radius:8px; padding:1px 7px; }
+  #paneMg .mrow .tag span.no { background:#f1f1f4; color:var(--muted); }
+  #paneMg .mrow .t .mgpick { margin:6px 0 0; }
+  #paneMg .ib.del { color:var(--no); border-color:#f3c7c2; }
+  @media (max-width:420px) { #paneMg .mgpick { grid-template-columns:1fr; } }
   #paneMg .empty { text-align:center; color:var(--muted); padding:14px 0; font-size:13.5px; }
   /* ===== 🧭 how-it-works guide (green, like an accounting app's start guide) ===== */
   .gd { --g:#17803d; --g2:#0f6b31; --gs:#e9f6ee; --gl:#cfe9d8; max-width:1120px; margin:12px auto 0; padding:0 12px; }
@@ -510,10 +519,14 @@
   <div class="box">
     <div class="mgnote" id="mg_note" hidden></div>
     <div class="mgadd"><input id="mg_new" placeholder="វាយឈ្មោះថ្មី / New item…" autocomplete="off"><button type="button" id="mg_add">＋ បន្ថែម</button></div>
+    <div class="mgpick" id="mg_pick" hidden>
+      <label>💼 តួនាទី / Position<select id="mg_npos"></select></label>
+      <label>🗂 ផ្នែក / Department<select id="mg_ndept"></select></label>
+    </div>
     <input class="mgsearch" id="mg_q" type="search" placeholder="🔎 ស្វែងរក / Search…" autocomplete="off">
     <div class="seltools" id="mg_tools"></div>
     <div id="mg_list"></div>
-    <div class="note">✏️ កែឈ្មោះ · ▲▼ ប្តូរលំដាប់ (លំដាប់នេះប្រើក្នុង Drop list) · ☑ ជ្រើសលុបច្រើន។ កែឲ្យរួចសិន ទើបចុច 💾 តែម្តង – Telegram បិទ Mini App ពេលរក្សាទុក។<br>
+    <div class="note">✏️ កែ · 🗑 លុប · ▲▼ ប្តូរលំដាប់ (លំដាប់នេះប្រើក្នុង Drop list) · ☑ ជ្រើសលុបច្រើន · 👤 ឈ្មោះមានតួនាទី និងផ្នែក (បំពេញឲ្យស្វ័យប្រវត្តិក្នុងទម្រង់)។ កែឲ្យរួចសិន ទើបចុច 💾 តែម្តង – Telegram បិទ Mini App ពេលរក្សាទុក។<br>
     Edit everything first, then tap 💾 once – Telegram closes the Mini App when it saves. Reports already sent do not change.</div>
   </div>
 </div>
@@ -1060,6 +1073,7 @@ $("plan").oninput = () => { S.plan = $("plan").value; save(); grow($("plan")); }
 
 // ---------- 🔎 searchable drop list (name / position / department) with ➕ Add New ----------
 const LISTS = { name: [], pos: [], dept: [] };       // the bot sends the shared lists; Add New adds here
+let INFO = {};                                        // 👤 name -> [position, department], set by the Admin in ⚙️
 function listOf(key, chosen) {         // shared list + my own value (not the text being typed)
   const own = key === "name" ? [profile.name, tgName()] : key === "dept" ? [DEPT_DEFAULT] : [];
   return [...LISTS[key], ...own, chosen].map(x => String(x || "").trim()).filter((x, i, a) => x && a.indexOf(x) === i);
@@ -1071,7 +1085,16 @@ function combo(id, key, placeholder) {
   const list = document.createElement("div"); list.className = "cblist"; list.hidden = true;
   let chosen = S[key] || "";
   const set = v => { chosen = v; S[key] = v; inp.value = v; save(); checkInfo(); };
-  const pick = v => { set(v); list.hidden = true; inp.blur(); };
+  const pick = v => {
+    set(v); list.hidden = true; inp.blur();
+    const nf = key === "name" && INFO[v];             // 👤 a known name fills in its position and department (still editable)
+    if (nf && (nf[0] || nf[1])) {
+      if (nf[0]) S.pos = nf[0]; if (nf[1]) S.dept = nf[1]; save();
+      combo("cb_pos", "pos", "ជ្រើស ឬស្វែងរកតួនាទី / Choose or search a position");
+      combo("cb_dept", "dept", "ជ្រើស ឬស្វែងរកផ្នែក / Choose or search a department");
+      checkInfo(); toast("👤 បានបំពេញតួនាទី និងផ្នែក / Position and department filled in");
+    }
+  };
   const draw = (all) => {
     const q = all ? "" : inp.value.trim().toLowerCase();
     const items = listOf(key, chosen).filter(x => !q || x.toLowerCase().includes(q));
@@ -1223,6 +1246,7 @@ winIcons();
   TASKS = store.get("hq_mr_list") || DEFAULT_TASKS; MINE = store.get(`hq_mr_mine_${uid}`) || [];
   COMPANIES = store.get("hq_mr_comp") || DEFAULT_COMPANIES;
   for (const k of ["name", "pos", "dept"]) LISTS[k] = store.get(`hq_mr_dir_${k}`) || [];
+  INFO = store.get("hq_mr_ninfo") || {};
   let m = new URLSearchParams(location.search).get("m") || thisMonth();     // opens on today's month
   const hash = new URLSearchParams(location.search).get("d");
   if (hash && window.DecompressionStream) {
@@ -1235,6 +1259,7 @@ winIcons();
       if (Array.isArray(d.y)) { MINE = d.y; store.set(`hq_mr_mine_${uid}`, d.y); }
       if (Array.isArray(d.k) && d.k.length) { COMPANIES = d.k; store.set("hq_mr_comp", d.k); }
       for (const [k, f] of [["name", "n"], ["pos", "q"], ["dept", "e"]]) if (Array.isArray(d[f])) LISTS[k] = d[f];
+      if (d.i && typeof d.i === "object" && !Array.isArray(d.i)) { INFO = d.i; store.set("hq_mr_ninfo", d.i); }
       IS_ADMIN = d.a === 1;            // the bot tells the form who may add companies
       if (IS_ADMIN) EXTRA = store.get(`hq_mr_comp_x_${uid}`) || [];
       if (window.mgInit) window.mgInit(d);   // ⚙️ tab: Owner / Admin manage the lists
@@ -1527,10 +1552,31 @@ $("send").onclick = async () => {
   const KINDS = [["l", "📋 ការងារ", 40], ["k", "🏢 ក្រុមហ៊ុន", 40], ["n", "👤 ឈ្មោះ", 300], ["q", "💼 តួនាទី", 300], ["e", "🗂 ផ្នែក", 300]];
   const LIMIT = Object.fromEntries(KINDS.map(k => [k[0], k[2]]));
   let L = {}, ORIG = {}, HAVE = {}, cur = "l", MSEL = null, editing = null, fresh = new Set(), ready = false;
+  // 👤 each name keeps its position and department: I = { name: [position, department] } (only when the page got them)
+  let I = {}, IORIG = {}, HAVEI = false;
   const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
-  const changed = () => KINDS.map(k => k[0]).filter(k => HAVE[k] && !same(L[k], ORIG[k]));
+  const iKey = o => JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]]));
+  const iChanged = () => HAVEI && iKey(I) !== iKey(IORIG);
+  const changed = () => { const c = KINDS.map(k => k[0]).filter(k => HAVE[k] && !same(L[k], ORIG[k])); if (iChanged() && !c.includes("n")) c.push("n"); return c; };
+  const infoOf = x => I[x] || ["", ""];
+  function tidyInfo() {           // drop names that are gone, and positions / departments no longer in their lists
+    for (const nm of Object.keys(I)) {
+      if (!L.n.includes(nm)) { delete I[nm]; continue; }
+      const [p, d] = I[nm], np = L.q.includes(p) ? p : "", nd = L.e.includes(d) ? d : "";
+      if (!np && !nd) delete I[nm]; else I[nm] = [np, nd];
+    }
+  }
+  function sel(id, items, val) {
+    const el = typeof id === "string" ? $m(id) : id; el.innerHTML = "";
+    for (const [v, t] of [["", "— មិនកំណត់ / Not set —"], ...items.map(x => [x, x])]) {
+      const o = document.createElement("option"); o.value = v; o.textContent = t; if (v === val) o.selected = true; el.appendChild(o);
+    }
+    return el;
+  }
   const low = s => String(s).toLowerCase();
+  const escH = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   function nChanges(k) {
+    if (k === "n" && same(L.n, ORIG.n) && iChanged()) return Object.keys({ ...I, ...IORIG }).filter(nm => JSON.stringify(I[nm] || null) !== JSON.stringify(IORIG[nm] || null)).length;
     const a = ORIG[k], b = L[k], n = b.filter(x => !a.includes(x)).length + a.filter(x => !b.includes(x)).length;
     return n || (same(a, b) ? 0 : 1);
   }
@@ -1540,6 +1586,9 @@ $("send").onclick = async () => {
     const hasL = Array.isArray(d.l), hasK = Array.isArray(d.k);
     const src = { l: hasL ? d.l : null, k: hasK ? d.k : null, n: hasL ? d.n || [] : null, q: hasL ? d.q || [] : null, e: hasL ? d.e || [] : null };
     for (const [k] of KINDS) { HAVE[k] = !!src[k]; L[k] = [...(src[k] || [])]; ORIG[k] = [...L[k]]; }
+    HAVEI = hasL && !!d.i && typeof d.i === "object" && !Array.isArray(d.i);
+    I = {}; if (HAVEI) for (const [nm, v] of Object.entries(d.i)) if (Array.isArray(v)) I[nm] = [String(v[0] || ""), String(v[1] || "")];
+    tidyInfo(); IORIG = JSON.parse(JSON.stringify(I));
     ready = true;
     const b = document.querySelector('#tabs [data-tab="mg"]'); b.hidden = false;
     if (new URLSearchParams(location.search).get("tab") === "mg" && window.showTab) window.showTab("mg");
@@ -1551,7 +1600,7 @@ $("send").onclick = async () => {
     const sub = $m("sub"); sub.innerHTML = "";
     for (const [k, label] of KINDS) {
       const b = document.createElement("button"); b.type = "button"; b.className = k === cur ? "on" : "";
-      b.innerHTML = `${label} (${KN(L[k].length)})` + (HAVE[k] && !same(L[k], ORIG[k]) ? "<i>●</i>" : "");
+      b.innerHTML = `${label} (${KN(L[k].length)})` + (HAVE[k] && (!same(L[k], ORIG[k]) || (k === "n" && iChanged())) ? "<i>●</i>" : "");
       b.onclick = () => { if (cur === k) return; cur = k; MSEL = null; editing = null; $m("q").value = ""; render(); };
       sub.appendChild(b);
     }
@@ -1559,6 +1608,10 @@ $("send").onclick = async () => {
     $m("note").hidden = ok;
     if (!ok) $m("note").innerHTML = "⚠️ បញ្ជីនេះមិនបានមកជាមួយ Link (ទិន្នន័យវែងពេក)។ សូមបើក Mini App ម្តងទៀត ឬប្រើ /tasklist · /companies ក្នុង Bot។<br>This list did not come with the link – open again, or use /tasklist · /companies.";
     for (const id of ["new", "add", "q"]) $m(id).disabled = !ok;
+    const withInfo = ok && cur === "n" && HAVEI;      // 👤 new name: choose its position and department too
+    $m("pick").hidden = !withInfo;
+    if (withInfo) { sel("npos", L.q, $m("npos").value); sel("ndept", L.e, $m("ndept").value); }
+    $m("new").placeholder = cur === "n" ? "វាយឈ្មោះថ្មី / New name…" : "វាយធាតុថ្មី / New item…";
     // select tools
     const tools = $m("tools"); tools.innerHTML = "";
     const tb = (txt, cls, fn, dis) => { const b = document.createElement("button"); b.type = "button"; b.textContent = txt; if (cls) b.className = cls;
@@ -1572,7 +1625,7 @@ $("send").onclick = async () => {
         tb(all ? "☐ ដោះទាំងអស់ / None" : "☑ ទាំងអស់ / All", all ? "on" : "", () => { MSEL = all ? new Set() : new Set(items.map(([x]) => x)); render(); });
         tb(`🗑 លុប / Delete (${KN(MSEL.size)})`, "del2", async () => {
           if (!(await ask(`លុប ${KN(MSEL.size)} ចេញពីបញ្ជី? / Remove ${MSEL.size} from the list?`))) return;
-          L[cur] = L[cur].filter(x => !MSEL.has(x)); MSEL = null; toast("🗑 បានលុប · ចុច 💾 ដើម្បីរក្សាទុក / Removed – tap 💾 to save"); after();
+          L[cur] = L[cur].filter(x => !MSEL.has(x)); MSEL = null; tidyInfo(); toast("🗑 បានលុប · ចុច 💾 ដើម្បីរក្សាទុក / Removed – tap 💾 to save"); after();
         }, !MSEL.size);
         tb("✕ បោះបង់", "", () => { MSEL = null; render(); });
       }
@@ -1592,20 +1645,40 @@ $("send").onclick = async () => {
       if (editing === i && !MSEL) {
         row.classList.add("edit");
         const inp = document.createElement("input"); inp.value = x; t.appendChild(inp);
+        let ep = null, ed2 = null;
+        if (cur === "n" && HAVEI) {
+          const pk = document.createElement("div"); pk.className = "mgpick";
+          const l1 = document.createElement("label"); l1.textContent = "💼 តួនាទី / Position"; ep = sel(document.createElement("select"), L.q, infoOf(x)[0]); l1.appendChild(ep);
+          const l2 = document.createElement("label"); l2.textContent = "🗂 ផ្នែក / Department"; ed2 = sel(document.createElement("select"), L.e, infoOf(x)[1]); l2.appendChild(ed2);
+          pk.append(l1, l2); t.appendChild(pk);
+        }
         const okb = document.createElement("button"); okb.type = "button"; okb.className = "ib"; okb.textContent = "✔";
         const no = document.createElement("button"); no.type = "button"; no.className = "ib"; no.textContent = "✕";
         const done = () => {
           const v = clean(inp.value);
           if (!v) return toast("⚠️ ឈ្មោះទទេ / Empty name");
           if (v !== x && L[cur].some((y, j) => j !== i && low(y) === low(v))) return toast("⚠️ មានរួចហើយ / Already in the list");
-          L[cur][i] = v; editing = null; if (v !== x) { fresh.add(cur + "\n" + v); toast("✏️ បានកែ · ចុច 💾 ដើម្បីរក្សាទុក / Renamed – tap 💾 to save"); }
+          L[cur][i] = v; editing = null;
+          if (cur === "n" && HAVEI) {
+            const before = JSON.stringify(infoOf(x)); delete I[x];
+            if (ep.value || ed2.value) I[v] = [ep.value, ed2.value];
+            if (v === x && JSON.stringify(infoOf(v)) !== before) { fresh.add(cur + "\n" + v); toast("✏️ បានកែ · ចុច 💾 ដើម្បីរក្សាទុក / Changed – tap 💾 to save"); }
+          }
+          if ((cur === "q" || cur === "e") && v !== x) for (const nm of Object.keys(I)) { const j = cur === "q" ? 0 : 1; if (I[nm][j] === x) I[nm][j] = v; }   // keep names linked
+          if (v !== x) { fresh.add(cur + "\n" + v); toast("✏️ បានកែ · ចុច 💾 ដើម្បីរក្សាទុក / Renamed – tap 💾 to save"); }
           after();
         };
         okb.onclick = done; no.onclick = () => { editing = null; render(); };
         inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); done(); } if (e.key === "Escape") no.onclick(); };
+        for (const el of [ep, ed2]) if (el) el.onkeydown = e => { if (e.key === "Escape") no.onclick(); };
         row.append(okb, no); box.appendChild(row); setTimeout(() => inp.focus(), 0); continue;
       }
       t.textContent = x;
+      if (cur === "n" && HAVEI) {
+        const [p, dp] = infoOf(x), tg2 = document.createElement("div"); tg2.className = "tag";
+        tg2.innerHTML = (p ? `<span>💼 ${escH(p)}</span>` : "") + (dp ? `<span>🗂 ${escH(dp)}</span>` : "") + (!p && !dp ? `<span class="no">💼 🗂 មិនទាន់កំណត់ / Not set</span>` : "");
+        t.appendChild(tg2);
+      }
       if (!MSEL) {
         const mv = document.createElement("div"); mv.className = "mv";
         for (const [sym, step] of [["▲", -1], ["▼", 1]]) {
@@ -1615,9 +1688,15 @@ $("send").onclick = async () => {
           b.onclick = () => { const a = L[cur]; [a[i], a[i + step]] = [a[i + step], a[i]]; editing = null; after(); };
           mv.appendChild(b);
         }
-        const ed = document.createElement("button"); ed.type = "button"; ed.className = "ib"; ed.textContent = "✏️";
+        const ed = document.createElement("button"); ed.type = "button"; ed.className = "ib"; ed.textContent = "✏️"; ed.title = "កែ / Edit";
         ed.onclick = () => { editing = i; render(); };
-        row.append(mv, ed);
+        const dl = document.createElement("button"); dl.type = "button"; dl.className = "ib del"; dl.textContent = "🗑"; dl.title = "លុប / Delete";
+        dl.onclick = async () => {
+          if (!(await ask(`លុប «${x}» ចេញពីបញ្ជី? / Remove “${x}” from the list?`))) return;
+          L[cur].splice(L[cur].indexOf(x), 1); editing = null; tidyInfo();
+          toast("🗑 បានលុប · ចុច 💾 ដើម្បីរក្សាទុក / Removed – tap 💾 to save"); after();
+        };
+        row.append(mv, ed, dl);
       }
       box.appendChild(row);
     }
@@ -1634,6 +1713,7 @@ $("send").onclick = async () => {
     if (L[cur].some(y => low(y) === low(v))) return toast("⚠️ មានរួចហើយ / Already in the list");
     if (L[cur].length >= LIMIT[cur]) return toast(`⚠️ យ៉ាងច្រើន ${KN(LIMIT[cur])} / At most ${LIMIT[cur]}`);
     L[cur].push(v); fresh.add(cur + "\n" + v); $m("new").value = ""; $m("q").value = "";
+    if (cur === "n" && HAVEI && ($m("npos").value || $m("ndept").value)) I[v] = [$m("npos").value, $m("ndept").value];
     toast("➕ បានបន្ថែម · ចុច 💾 ដើម្បីរក្សាទុក / Added – tap 💾 to save"); after();
     const rows = $m("list").querySelectorAll(".mrow"); if (rows.length) rows[rows.length - 1].scrollIntoView({ block: "center", behavior: "smooth" });
   }
@@ -1644,6 +1724,7 @@ $("send").onclick = async () => {
     const ch = changed(); if (!ch.length) return true;
     if (typeof UNSAVED !== "undefined" && UNSAVED && typeof doSave === "function") await doSave(true);   // keep the ✍️ form too
     const obj = {}; for (const k of ch) obj[k] = L[k];
+    if (HAVEI && (ch.includes("n") || ch.includes("q") || ch.includes("e"))) { tidyInfo(); obj.i = I; if (!obj.n) obj.n = L.n; }
     const str = (await pack(obj)).replace(/^MR/, "MG");
     if (str.length > (window.HQ_USER ? 400000 : 4096)) { toast("⚠️ បញ្ជីវែងពេក – សូមរក្សាទុកម្តងមួយបញ្ជី / Too long – save one list at a time"); return false; }
     if (!IN_TG) { toast("⚠️ សូមបើកពី Telegram / Open it from Telegram"); console.log("MG", obj); return false; }
@@ -1662,6 +1743,7 @@ $("send").onclick = async () => {
     if (a === "cancel") return false;
     if (a === "save") return await saveLists() && false;      // sendData closes the Mini App itself
     for (const [k] of KINDS) L[k] = [...ORIG[k]];
+    I = JSON.parse(JSON.stringify(IORIG));
     return true;
   };
 })();
